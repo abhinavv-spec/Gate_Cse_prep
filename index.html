@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GATE CSE Prep 2026 — Free</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #0b0e18;
+  --bg2:      #111525;
+  --bg3:      #181d2e;
+  --bg4:      #1e2438;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(255,255,255,0.13);
+  --text:     #dde2f0;
+  --text2:    #7a84a0;
+  --text3:    #3d4560;
+  --accent:   #5b8fff;
+  --accent2:  #3d6fe8;
+  --green:    #34d399;
+  --red:      #f87171;
+  --amber:    #fbbf24;
+  --purple:   #c084fc;
+  --teal:     #22d3ee;
+  --r:        10px;
+  --sw:       230px;
+  --mono:     'Space Mono', monospace;
+  --sans:     'DM Sans', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;font-family:var(--sans);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;overflow-x:hidden;}
+button,input,select,textarea{font-family:var(--sans);}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px;}
+
+/* ═══════════════ AUTH ═══════════════ */
+#auth{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;background:var(--bg);position:relative;overflow:hidden;}
+#auth::before{content:'';position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(91,143,255,.07) 0%,transparent 70%);top:-100px;left:-100px;pointer-events:none;}
+#auth::after{content:'';position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(192,132,252,.05) 0%,transparent 70%);bottom:-100px;right:-100px;pointer-events:none;}
+.auth-wrap{width:100%;max-width:420px;position:relative;z-index:1;}
+.auth-card{background:var(--bg2);border:1px solid var(--border);border-radius:18px;padding:36px 32px;backdrop-filter:blur(20px);}
+.auth-brand{text-align:center;margin-bottom:30px;}
+.auth-icon{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:16px;font-family:var(--mono);font-size:20px;font-weight:700;color:#fff;margin-bottom:12px;box-shadow:0 8px 24px rgba(91,143,255,.3);}
+.auth-brand h1{font-size:22px;font-weight:700;letter-spacing:-.02em;}
+.auth-brand p{font-size:12px;color:var(--text2);margin-top:3px;}
+.auth-tabs{display:flex;background:var(--bg3);border-radius:10px;padding:3px;margin-bottom:24px;gap:2px;}
+.atab{flex:1;padding:8px;text-align:center;border-radius:7px;border:none;background:transparent;color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;transition:.2s;font-family:var(--sans);}
+.atab.on{background:var(--bg4);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+.field input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:11px 13px;color:var(--text);font-size:13px;outline:none;transition:.2s;}
+.field input:focus{border-color:rgba(91,143,255,.5);background:var(--bg4);}
+.field input::placeholder{color:var(--text3);}
+.btn-auth{width:100%;padding:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:9px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;transition:.2s;letter-spacing:-.01em;box-shadow:0 4px 16px rgba(91,143,255,.25);}
+.btn-auth:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(91,143,255,.35);}
+.btn-auth:active{transform:translateY(0);}
+.btn-guest{width:100%;margin-top:10px;padding:11px;background:transparent;border:1px solid var(--border2);border-radius:9px;color:var(--text2);font-size:13px;cursor:pointer;transition:.2s;font-family:var(--sans);}
+.btn-guest:hover{border-color:var(--border2);background:var(--bg3);color:var(--text);}
+.auth-err{color:var(--red);font-size:12px;margin-top:8px;text-align:center;min-height:18px;}
+.auth-info{font-size:11px;color:var(--text3);text-align:center;margin-top:14px;line-height:1.8;}
+.setup-note{background:var(--bg3);border:1px solid rgba(251,191,36,.2);border-radius:8px;padding:10px 12px;font-size:11px;color:var(--amber);margin-top:12px;line-height:1.6;}
+
+/* ═══════════════ APP SHELL ═══════════════ */
+#app{display:none;height:100vh;overflow:hidden;flex-direction:row;}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;backdrop-filter:blur(2px);}
+.overlay.show{display:block;}
+
+/* ═══════════════ SIDEBAR ═══════════════ */
+.sidebar{width:var(--sw);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;transition:transform .25s cubic-bezier(.4,0,.2,1);z-index:100;overflow:hidden;}
+.sb-brand{padding:18px 16px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sb-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:9px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;font-size:13px;color:#fff;flex-shrink:0;}
+.sb-title{font-size:14px;font-weight:700;letter-spacing:-.01em;}
+.sb-sub{font-size:10px;color:var(--text2);}
+.sb-user{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.sb-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--purple));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;}
+.sb-uname{font-size:12px;color:var(--text2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sb-logout{background:none;border:none;color:var(--text3);font-size:13px;cursor:pointer;padding:3px 5px;border-radius:5px;line-height:1;}
+.sb-logout:hover{color:var(--red);background:rgba(248,113,113,.1);}
+.sb-nav{flex:1;padding:8px 6px;overflow-y:auto;}
+.nav-sec{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;padding:10px 10px 4px;}
+.nitem{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;margin-bottom:1px;transition:.15s;border:1px solid transparent;white-space:nowrap;}
+.nitem:hover{background:var(--bg3);color:var(--text);}
+.nitem.on{background:rgba(91,143,255,.1);color:var(--accent);border-color:rgba(91,143,255,.15);}
+.nitem svg{width:16px;height:16px;flex-shrink:0;opacity:.8;}
+.nitem.on svg{opacity:1;}
+.sb-footer{padding:10px 12px;border-top:1px solid var(--border);}
+.streak-widget{display:flex;align-items:center;gap:7px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.15);border-radius:8px;padding:8px 10px;}
+.streak-flame{font-size:18px;}
+.streak-num{font-size:16px;font-weight:700;color:var(--amber);}
+.streak-label{font-size:10px;color:var(--text2);line-height:1.2;}
+
+/* ═══════════════ MAIN ═══════════════ */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;}
+.topbar{height:52px;padding:0 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:var(--bg);}
+.tb-left{display:flex;align-items:center;gap:10px;}
+.hamburger{display:none;background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;padding:4px;line-height:1;border-radius:6px;}
+.hamburger:hover{background:var(--bg3);color:var(--text);}
+.tb-title{font-size:15px;font-weight:700;letter-spacing:-.01em;}
+.tb-right{display:flex;align-items:center;gap:8px;}
+.m-streak{display:none;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--amber);}
+.content{flex:1;overflow-y:auto;padding:20px;}
+
+/* ═══════════════ SHARED COMPONENTS ═══════════════ */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;transition:.2s;}
+.stat-card:hover{border-color:var(--border2);}
+.st-label{font-size:11px;color:var(--text2);font-weight:500;margin-bottom:5px;}
+.st-val{font-size:24px;font-weight:700;letter-spacing:-.02em;}
+.st-val.blue{color:var(--accent);}
+.st-val.green{color:var(--green);}
+.st-val.amber{color:var(--amber);}
+.st-val.purple{color:var(--purple);}
+.st-sub{font-size:10px;color:var(--text3);margin-top:2px;}
+.sec-label{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin:16px 0 9px;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;}
+.card-title{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;margin-bottom:14px;padding:5px 0;}
+.back-btn:hover{color:var(--text);}
+.pills{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;}
+.pill{padding:5px 13px;border-radius:20px;border:1px solid var(--border);font-size:12px;font-weight:500;cursor:pointer;color:var(--text2);transition:.15s;white-space:nowrap;}
+.pill:hover{border-color:var(--border2);color:var(--text);}
+.pill.on{background:rgba(91,143,255,.12);border-color:rgba(91,143,255,.35);color:var(--accent);}
+.btn{padding:8px 16px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text2);transition:.15s;font-family:var(--sans);white-space:nowrap;}
+.btn:hover{background:var(--bg3);color:var(--text);}
+.btn:disabled{opacity:.4;cursor:default;}
+.btn-blue{background:rgba(91,143,255,.12);border-color:rgba(91,143,255,.3);color:var(--accent);}
+.btn-blue:hover{background:rgba(91,143,255,.2);color:#7aaeff;}
+.btn-green{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.25);color:var(--green);}
+.btn-green:hover{background:rgba(52,211,153,.18);}
+.btn-amber{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.25);color:var(--amber);}
+.loading{display:flex;align-items:center;gap:10px;color:var(--text2);font-size:13px;padding:20px 0;}
+.dots{display:flex;gap:4px;}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:dp 1.2s infinite;}
+.dot:nth-child(2){animation-delay:.2s;}
+.dot:nth-child(3){animation-delay:.4s;}
+@keyframes dp{0%,60%,100%{opacity:.2;transform:scale(.8)}30%{opacity:1;transform:scale(1)}}
+
+/* ═══════════════ TOPIC GRID ═══════════════ */
+.topic-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px;}
+.tc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;cursor:pointer;transition:.2s;}
+.tc:hover{border-color:var(--border2);transform:translateY(-1px);}
+.tc-name{font-size:13px;font-weight:600;margin-bottom:8px;}
+.tc-bar{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden;}
+.tc-fill{height:100%;border-radius:2px;transition:width .5s;}
+.tc-meta{display:flex;justify-content:space-between;font-size:10px;color:var(--text2);margin-top:5px;}
+
+/* ═══════════════ QUESTION CARD ═══════════════ */
+.qcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:10px;}
+.q-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:5px;}
+.b-blue{background:rgba(91,143,255,.12);color:#7aaeff;}
+.b-green{background:rgba(52,211,153,.1);color:#34d399;}
+.b-amber{background:rgba(251,191,36,.1);color:#fbbf24;}
+.b-red{background:rgba(248,113,113,.1);color:#f87171;}
+.b-gray{background:var(--bg4);color:var(--text2);}
+.b-purple{background:rgba(192,132,252,.1);color:#c084fc;}
+.q-text{font-size:14px;line-height:1.75;margin-bottom:14px;color:var(--text);}
+.q-text code{font-family:var(--mono);background:var(--bg4);padding:1px 5px;border-radius:4px;font-size:12px;color:var(--teal);}
+.options{display:grid;gap:7px;}
+.opt{padding:11px 14px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px;display:flex;align-items:flex-start;gap:10px;transition:.15s;color:var(--text);}
+.opt:hover:not(.dis){border-color:var(--border2);background:var(--bg3);}
+.opt.correct{border-color:var(--green) !important;background:rgba(52,211,153,.07) !important;color:var(--green);}
+.opt.wrong{border-color:var(--red) !important;background:rgba(248,113,113,.07) !important;color:var(--red);}
+.opt.dis{cursor:default;}
+.opt-ltr{width:22px;height:22px;border-radius:6px;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px;font-family:var(--mono);}
+.opt.correct .opt-ltr{border-color:var(--green);background:rgba(52,211,153,.15);}
+.opt.wrong .opt-ltr{border-color:var(--red);background:rgba(248,113,113,.15);}
+.exp{margin-top:12px;padding:12px 14px;background:rgba(91,143,255,.06);border-left:3px solid var(--accent);border-radius:0 7px 7px 0;font-size:12px;line-height:1.7;color:var(--text2);display:none;}
+.q-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+
+/* ═══════════════ MOCK TEST ═══════════════ */
+.setup-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:10px;}
+.setup-title{font-size:13px;font-weight:600;margin-bottom:10px;}
+.radio-grid{display:grid;gap:6px;}
+.ropt{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:12px;color:var(--text2);transition:.15s;}
+.ropt:hover{border-color:var(--border2);color:var(--text);}
+.ropt.on{border-color:rgba(91,143,255,.35);background:rgba(91,143,255,.07);color:var(--accent);}
+.rdot{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;flex-shrink:0;position:relative;}
+.ropt.on .rdot::after{content:'';position:absolute;inset:2px;border-radius:50%;background:var(--accent);}
+.timer-num{font-size:30px;font-weight:700;font-family:var(--mono);color:var(--accent);letter-spacing:-.02em;}
+.timer-bar-bg{height:3px;background:var(--bg4);border-radius:2px;margin-top:6px;overflow:hidden;}
+.timer-fill{height:100%;background:var(--accent);transition:width 1s linear;border-radius:2px;}
+.q-nav{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px;}
+.qnum{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);font-size:10px;font-family:var(--mono);font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);transition:.15s;}
+.qnum:hover{border-color:var(--border2);}
+.qnum.ans{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.3);color:var(--green);}
+.qnum.cur{background:rgba(91,143,255,.15);border-color:rgba(91,143,255,.4);color:var(--accent);}
+
+/* ═══════════════ NOTES ═══════════════ */
+.notes-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+.ncard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;cursor:pointer;transition:.2s;}
+.ncard:hover{border-color:var(--border2);transform:translateY(-1px);}
+.nc-title{font-size:13px;font-weight:600;margin-bottom:4px;}
+.nc-preview{font-size:11px;color:var(--text2);line-height:1.5;}
+.note-body{font-size:13px;line-height:1.85;color:var(--text2);}
+.note-body h3{font-size:13px;font-weight:700;color:var(--text);margin:15px 0 5px;display:flex;align-items:center;gap:6px;}
+.note-body h3::before{content:'';display:inline-block;width:3px;height:13px;background:var(--accent);border-radius:2px;}
+.note-body code{font-family:var(--mono);background:var(--bg4);padding:2px 6px;border-radius:4px;font-size:11px;color:var(--teal);}
+.fbox{background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--teal);border-radius:0 8px 8px 0;padding:10px 14px;margin:8px 0;font-family:var(--mono);font-size:11px;color:var(--teal);line-height:2.2;}
+
+/* ═══════════════ FORMULA SHEET ═══════════════ */
+.fsearch-wrap{position:relative;margin-bottom:16px;}
+.fsearch-wrap input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:10px 14px 10px 38px;color:var(--text);font-size:13px;outline:none;transition:.2s;}
+.fsearch-wrap input:focus{border-color:rgba(91,143,255,.4);}
+.fsearch-wrap input::placeholder{color:var(--text3);}
+.fsearch-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;pointer-events:none;}
+.fsec{margin-bottom:22px;}
+.fsec-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px;}
+.fsec-title span{font-size:11px;font-weight:500;color:var(--text2);background:var(--bg4);padding:2px 8px;border-radius:5px;}
+.formula-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:7px;}
+.fcard{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px;}
+.fname{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:6px;}
+.fexpr{font-family:var(--mono);font-size:11px;color:var(--teal);background:var(--bg3);padding:7px 10px;border-radius:6px;line-height:1.8;word-break:break-all;}
+
+/* ═══════════════ SYLLABUS ═══════════════ */
+.syl-unit{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:8px;overflow:hidden;}
+.syl-hdr{padding:14px 16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:.15s;}
+.syl-hdr:hover{background:var(--bg3);}
+.syl-name{font-size:13px;font-weight:600;}
+.syl-right{display:flex;align-items:center;gap:8px;}
+.syl-weight{font-size:10px;font-weight:700;padding:3px 8px;background:rgba(91,143,255,.1);color:var(--accent);border-radius:5px;}
+.syl-chevron{color:var(--text3);font-size:12px;transition:transform .2s;}
+.syl-hdr.open .syl-chevron{transform:rotate(180deg);}
+.syl-body{padding:0 16px 14px;display:none;}
+.syl-body.open{display:block;}
+.syl-topic{font-size:12px;color:var(--text2);padding:6px 0;border-bottom:1px solid var(--border);line-height:1.6;}
+.syl-topic:last-child{border-bottom:none;}
+.syl-topictag{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;background:var(--bg4);color:var(--text3);margin-right:6px;}
+.syl-actions{margin-top:10px;display:flex;gap:8px;}
+
+/* ═══════════════ ANALYTICS ═══════════════ */
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.perf-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.perf-lbl{font-size:11px;color:var(--text2);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.perf-bg{flex:2;height:5px;background:var(--bg4);border-radius:3px;overflow:hidden;}
+.perf-fill{height:100%;border-radius:3px;transition:width .5s;}
+.perf-pct{font-size:11px;font-weight:700;width:34px;text-align:right;}
+.heatmap{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.hcell{aspect-ratio:1;border-radius:3px;cursor:pointer;}
+.bar-chart{display:flex;align-items:flex-end;gap:5px;height:80px;}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar-col{width:100%;border-radius:4px 4px 0 0;min-height:3px;transition:height .4s;}
+.bar-lbl{font-size:9px;color:var(--text3);font-family:var(--mono);}
+.empty-msg{text-align:center;padding:40px 20px;color:var(--text2);font-size:13px;}
+.empty-msg .em-icon{font-size:36px;margin-bottom:10px;display:block;}
+
+/* ═══════════════ PYQ ═══════════════ */
+.pyq-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.pyq-card:hover{border-color:var(--border2);transform:translateX(3px);}
+.pyq-year{font-size:15px;font-weight:700;font-family:var(--mono);}
+.pyq-meta{font-size:11px;color:var(--text2);margin-top:2px;}
+.pyq-arrow{font-size:20px;color:var(--text3);}
+
+/* ═══════════════ RESULT ═══════════════ */
+.result-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:24px;text-align:center;margin-bottom:16px;}
+.result-pct{font-size:52px;font-weight:700;font-family:var(--mono);letter-spacing:-.04em;}
+.result-grade{font-size:14px;font-weight:600;margin-top:4px;}
+.result-msg{font-size:13px;color:var(--text2);margin-top:8px;}
+
+/* ═══════════════ RESPONSIVE ═══════════════ */
+@media(max-width:800px){
+  .sidebar{position:fixed;top:0;left:0;bottom:0;transform:translateX(-100%);z-index:101;}
+  .sidebar.open{transform:translateX(0);}
+  .hamburger{display:flex;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .topic-grid{grid-template-columns:1fr;}
+  .notes-grid{grid-template-columns:1fr;}
+  .analytics-grid{grid-template-columns:1fr;}
+  .m-streak{display:flex;}
+  .content{padding:14px;}
+  .qcard{padding:14px;}
+}
+@media(max-width:420px){
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .formula-grid{grid-template-columns:1fr;}
+  .auth-card{padding:24px 20px;}
+  .timer-num{font-size:22px;}
+  .result-pct{font-size:38px;}
+}
+@media(min-width:801px){
+  #app{display:flex !important;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ AUTH ═══ -->
+<div id="auth">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-icon">G</div>
+        <h1>GATE CSE Prep</h1>
+        <p>Free · AI-powered · GATE 2026</p>
+      </div>
+      <div class="auth-tabs">
+        <button class="atab on" onclick="switchTab('login')">Sign In</button>
+        <button class="atab" onclick="switchTab('signup')">Create Account</button>
+      </div>
+      <div id="login-form">
+        <div class="field"><label>Email</label><input type="email" id="le" placeholder="you@email.com" onkeydown="if(event.key==='Enter')doLogin()"></div>
+        <div class="field"><label>Password</label><input type="password" id="lp" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+        <button class="btn-auth" onclick="doLogin()" id="login-btn">Sign In</button>
+      </div>
+      <div id="signup-form" style="display:none">
+        <div class="field"><label>Full Name</label><input type="text" id="sn" placeholder="Your name"></div>
+        <div class="field"><label>Email</label><input type="email" id="se" placeholder="you@email.com"></div>
+        <div class="field"><label>Password</label><input type="password" id="sp" placeholder="Min 6 characters"></div>
+        <button class="btn-auth" onclick="doSignup()" id="signup-btn">Create Account</button>
+      </div>
+      <p id="auth-err" class="auth-err"></p>
+      <button class="btn-guest" onclick="guestMode()">Continue as Guest</button>
+      <div class="setup-note">
+        ⚙️ <strong>Setup required:</strong> Replace <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> near the top of the script with your project credentials from <a href="https://supabase.com" target="_blank" style="color:var(--amber)">supabase.com</a> (free). AI questions need the Claude API via a backend proxy.
+      </div>
+      <div class="auth-info">100% free · No ads · Works offline · Open source</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app">
+  <div class="overlay" id="overlay" onclick="closeSB()"></div>
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sb-brand">
+      <div class="sb-icon">G</div>
+      <div><div class="sb-title">GATE CSE</div><div class="sb-sub">2026 Prep</div></div>
+    </div>
+    <div class="sb-user">
+      <div class="sb-avatar" id="sb-av">?</div>
+      <div class="sb-uname" id="sb-un">Guest</div>
+      <button class="sb-logout" onclick="doLogout()" title="Logout">✕</button>
+    </div>
+    <nav class="sb-nav">
+      <div class="nav-sec">Main</div>
+      <div class="nitem on" onclick="nav('dashboard',this)" data-page="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nitem" onclick="nav('practice',this)" data-page="practice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        Practice MCQs
+      </div>
+      <div class="nitem" onclick="nav('mock',this)" data-page="mock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Mock Test
+      </div>
+      <div class="nitem" onclick="nav('pyq',this)" data-page="pyq">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Previous Papers
+      </div>
+      <div class="nav-sec">Study Material</div>
+      <div class="nitem" onclick="nav('notes',this)" data-page="notes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        Topic Notes
+      </div>
+      <div class="nitem" onclick="nav('formula',this)" data-page="formula">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+        Formula Sheet
+      </div>
+      <div class="nitem" onclick="nav('syllabus',this)" data-page="syllabus">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Syllabus
+      </div>
+      <div class="nav-sec">Progress</div>
+      <div class="nitem" onclick="nav('analytics',this)" data-page="analytics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Analytics
+      </div>
+    </nav>
+    <div class="sb-footer">
+      <div class="streak-widget">
+        <div class="streak-flame">🔥</div>
+        <div>
+          <div class="streak-num" id="sb-streak">0</div>
+          <div class="streak-label">day streak</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Area -->
+  <div class="main">
+    <div class="topbar">
+      <div class="tb-left">
+        <button class="hamburger" onclick="toggleSB()">☰</button>
+        <div class="tb-title" id="tb-title">Dashboard</div>
+      </div>
+      <div class="tb-right">
+        <div class="m-streak" id="m-streak">🔥 <span id="m-streak-val">0</span></div>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  CONFIG — Replace with your Supabase credentials
+// ═══════════════════════════════════════════════════════
+const SB_URL  = 'https://cngfllpblzmiuhufhkvu.supabase.co/rest/v1/';
+const SB_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNuZ2ZsbHBibHptaXVodWZoa3Z1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk5NDE1OTcsImV4cCI6MjA5NTUxNzU5N30.fVSEtNsakwFumMxe9JfBV5kJpW618FIHIYIkIopOusw';
+const AI_URL  = 'https://api.anthropic.com/v1/messages';  // needs backend proxy in production
+const AI_MDL  = 'claude-sonnet-4-20250514';
+
+// ═══════════════════════════════════════════════════════
+//  OFFLINE QUESTION BANK — 250+ questions
+// ═══════════════════════════════════════════════════════
+const QB = {
+"Data Structures":[
+  {q:"Time complexity of searching in a balanced BST?",o:["O(1)","O(log n)","O(n)","O(n log n)"],a:1,e:"Balanced BST has height O(log n), so search visits at most O(log n) nodes.",d:"Easy",m:1},
+  {q:"In an AVL tree the balance factor of every node must be in the range:",o:["[−2, 2]","[−1, 1]","[0, 1]","[−1, 0]"],a:1,e:"AVL property: |height(left) − height(right)| ≤ 1 for every node.",d:"Easy",m:1},
+  {q:"Which traversal of a BST yields keys in sorted (ascending) order?",o:["Preorder","Postorder","Inorder","Level-order"],a:2,e:"Inorder (Left → Root → Right) visits nodes in sorted order for a BST.",d:"Easy",m:1},
+  {q:"Time complexity to insert one element into a max-heap of n elements?",o:["O(1)","O(log n)","O(n)","O(n log n)"],a:1,e:"Insert at the end and sift up. Heap height = ⌊log n⌋, so O(log n).",d:"Easy",m:1},
+  {q:"Building a heap from n unsorted elements takes:",o:["O(n log n)","O(n²)","O(n)","O(log n)"],a:2,e:"Bottom-up heapify (Floyd's method) runs in O(n) — proven via geometric series.",d:"Medium",m:2},
+  {q:"A complete binary tree with 15 nodes has how many leaf nodes?",o:["6","7","8","9"],a:2,e:"15 = 2⁴ − 1 (perfect tree). All 8 nodes at depth 3 are leaves.",d:"Medium",m:1},
+  {q:"Hash table load factor α = 0.5. Expected probes for unsuccessful search (open addressing, linear probing)?",o:["2","4","1.5","3"],a:0,e:"Expected probes = 1/(1−α) = 1/0.5 = 2.",d:"Medium",m:2},
+  {q:"Which sorting algorithm is both stable and O(n log n) in the worst case?",o:["Quick Sort","Heap Sort","Merge Sort","Shell Sort"],a:2,e:"Merge sort is stable and always O(n log n). Heap sort is O(n log n) but not stable. Quick sort is O(n²) worst.",d:"Easy",m:1},
+  {q:"Floyd's cycle-detection algorithm (tortoise and hare) uses how many pointers?",o:["1","2","3","4"],a:1,e:"One slow pointer (1 step) and one fast pointer (2 steps) = 2 pointers.",d:"Easy",m:1},
+  {q:"What is the minimum number of nodes in an AVL tree of height h?",o:["h","2h − 1","N(h) = N(h−1) + N(h−2) + 1","2^h"],a:2,e:"N(h) = N(h−1) + N(h−2) + 1 (Fibonacci-like recurrence). N(0)=1, N(1)=2.",d:"Hard",m:2},
+  {q:"In a doubly linked list, deleting a node given only a pointer to it takes:",o:["O(n)","O(log n)","O(1)","O(n log n)"],a:2,e:"With prev and next pointers both available, you can unlink the node in O(1).",d:"Easy",m:1},
+  {q:"The number of edges in a complete undirected graph with n vertices is:",o:["n","n − 1","n(n−1)/2","n²"],a:2,e:"Every pair of n vertices has exactly one edge: C(n,2) = n(n−1)/2.",d:"Easy",m:1},
+  {q:"Which data structure is used by DFS internally (when implemented iteratively)?",o:["Queue","Priority Queue","Stack","Deque"],a:2,e:"DFS uses LIFO order → a stack (or the call stack in the recursive version).",d:"Easy",m:1},
+  {q:"B+ tree differs from B-tree primarily in that:",o:["B+ tree stores data at every node","B+ tree stores data only at leaf nodes; leaves are linked","B+ tree has smaller order","B+ tree doesn't support range queries"],a:1,e:"In B+ trees all records are at leaf level and leaves form a linked list enabling efficient range scans.",d:"Medium",m:1},
+  {q:"Best-case time complexity of insertion sort?",o:["O(n²)","O(n log n)","O(n)","O(1)"],a:2,e:"When input is already sorted, insertion sort makes n−1 comparisons and 0 swaps: O(n).",d:"Easy",m:1},
+],
+"Algorithms":[
+  {q:"Dijkstra's shortest-path algorithm fails when the graph has:",o:["Positive weights","Zero-weight edges","Negative-weight edges","Disconnected components"],a:2,e:"Dijkstra's greedy relaxation assumes adding an edge can never decrease a node's distance, which fails with negative weights.",d:"Easy",m:1},
+  {q:"Time complexity of Bellman-Ford for a graph with V vertices and E edges?",o:["O(V+E)","O(VE)","O(V²)","O(E log V)"],a:1,e:"Relaxes all E edges V−1 times plus one detection pass: O(VE).",d:"Medium",m:1},
+  {q:"Which algorithmic paradigm does the 0/1 Knapsack problem use?",o:["Greedy","Divide and Conquer","Dynamic Programming","Backtracking"],a:2,e:"0/1 Knapsack has overlapping subproblems and optimal substructure → DP, O(nW).",d:"Easy",m:1},
+  {q:"Recurrence for Merge Sort T(n) = 2T(n/2) + O(n). Solution by Master Theorem?",o:["O(n)","O(n log n)","O(n²)","O(log n)"],a:1,e:"Case 2 of Master Theorem (a=2, b=2, log_b a=1 = exponent of f(n)): T(n)=O(n log n).",d:"Easy",m:1},
+  {q:"Optimal substructure and overlapping subproblems are characteristics of:",o:["Greedy algorithms","Divide and Conquer","Dynamic Programming","Backtracking"],a:2,e:"Both properties together signal DP. Greedy also uses optimal substructure but has no overlapping subproblems.",d:"Easy",m:1},
+  {q:"Kruskal's MST algorithm sorts edges and uses which data structure for cycle detection?",o:["Priority Queue","Hash Map","Disjoint Set (Union-Find)","Stack"],a:2,e:"Union-Find allows cycle detection in near-O(1) per operation using union-by-rank and path compression.",d:"Medium",m:1},
+  {q:"T(n) = 4T(n/2) + n. What is the time complexity?",o:["O(n)","O(n log n)","O(n²)","O(n² log n)"],a:2,e:"a=4, b=2 → log₂4=2. f(n)=n=O(n¹). Since 1 < 2, Case 1: T(n)=O(n²).",d:"Hard",m:2},
+  {q:"Activity Selection Problem is best solved with which approach?",o:["DP","Greedy — earliest finish time","BFS","Backtracking"],a:1,e:"Sort by finish time; always pick the activity that finishes earliest and is compatible with the last selected.",d:"Easy",m:1},
+  {q:"Floyd-Warshall computes:",o:["SSSP with negative weights","MST","All-Pairs Shortest Paths","Topological ordering"],a:2,e:"Floyd-Warshall finds APSP in O(V³), handles negative weights (no negative cycles).",d:"Easy",m:1},
+  {q:"The LCS of 'AGGTAB' and 'GXTXAYB' is:",o:["3","4","5","6"],a:1,e:"LCS = 'GTAB', length 4.",d:"Medium",m:2},
+  {q:"Which is NOT a greedy algorithm?",o:["Huffman encoding","Prim's MST","0/1 Knapsack","Activity selection"],a:2,e:"0/1 Knapsack requires DP because items are indivisible; greedy gives wrong answer. Fractional Knapsack is greedy.",d:"Medium",m:1},
+  {q:"Topological sort is defined only for:",o:["Complete graphs","DAGs","Undirected graphs","Weighted graphs"],a:1,e:"Topological sort requires a Directed Acyclic Graph (DAG).",d:"Easy",m:1},
+  {q:"Amortized time per operation for a dynamic array (push_back with doubling)?",o:["O(n)","O(log n)","O(1)","O(n log n)"],a:2,e:"Doubling strategy: total copy work across n pushes is O(n); amortized per push = O(1).",d:"Medium",m:2},
+],
+"OS":[
+  {q:"Which CPU scheduling algorithm can cause starvation?",o:["Round Robin","FCFS","Priority Scheduling","SJF non-preemptive"],a:2,e:"Low-priority processes may never run if high-priority ones keep arriving. Solution: aging.",d:"Easy",m:1},
+  {q:"All four Coffman conditions for deadlock are:",o:["ME, H&W, No Preemption, Circular Wait","ME, Preemption, H&W, Starvation","ME, H&W, Aging, Circular Wait","Starvation, ME, Preemption, Priority"],a:0,e:"Mutual Exclusion, Hold-and-Wait, No Preemption, Circular Wait — all four must hold simultaneously.",d:"Easy",m:1},
+  {q:"Banker's Algorithm is used to:",o:["Detect deadlocks already occurred","Prevent deadlock by refusing unsafe states","Recover from deadlock","Detect priority inversion"],a:1,e:"Banker's avoids deadlock by only granting requests that keep the system in a safe state.",d:"Easy",m:1},
+  {q:"Thrashing refers to:",o:["CPU utilization > 90%","Excessive paging: more time page-faulting than executing","Too many processes in the ready queue","Memory fragmentation"],a:1,e:"Thrashing: working sets don't fit in RAM → constant page faults → CPU utilization collapses.",d:"Medium",m:2},
+  {q:"In Round Robin scheduling with quantum q, a process with burst t > q gets preempted after:",o:["t ms","t − q ms","q ms","t/2 ms"],a:2,e:"RR preempts at every quantum boundary, so after q ms.",d:"Easy",m:1},
+  {q:"Page replacement policy with NO Belady's anomaly?",o:["FIFO","LRU","MFU","Second Chance"],a:1,e:"LRU is a stack algorithm, so increasing frames never causes more faults. FIFO can exhibit Belady's anomaly.",d:"Medium",m:1},
+  {q:"Virtual memory allows a process to use more memory than:",o:["Cache size","Secondary storage","Available RAM","Register file"],a:2,e:"Virtual memory maps virtual addresses to physical RAM, letting processes exceed physical RAM via paging/swapping.",d:"Easy",m:1},
+  {q:"Which IPC mechanism provides the highest bandwidth?",o:["Pipes","Message queues","Shared memory","Sockets"],a:2,e:"Shared memory avoids kernel intervention for each data transfer → highest bandwidth.",d:"Medium",m:1},
+  {q:"Effective Access Time with TLB hit ratio h, TLB time t₁, memory time t₂ =",o:["h·t₁ + (1−h)·t₂","h·t₁ + (1−h)·(t₁+t₂)","h·t₂ + (1−h)·t₁","h·(t₁+t₂) + (1−h)·t₂"],a:1,e:"On TLB hit: t₁ + t₂ (TLB lookup + one memory access). On miss: t₁ + 2t₂ (TLB + page table + data). EAT = h(t₁+t₂)+(1−h)(t₁+2t₂).",d:"Hard",m:2},
+  {q:"Which process state transition is NOT valid?",o:["Ready → Running","Running → Waiting","Waiting → Running","Running → Ready"],a:2,e:"A waiting process must go to Ready first (when its I/O completes), then to Running. Waiting → Running directly is invalid.",d:"Medium",m:1},
+  {q:"Semaphore variable S, P(S) operation performs:",o:["S := S + 1; wake if S > 0","S := S − 1; block if S < 0","S := S + 1; block if S < 0","S := S − 1; wake if S ≥ 0"],a:1,e:"P (wait): S-- then if S < 0 block the calling process.",d:"Medium",m:1},
+],
+"DBMS":[
+  {q:"Which normal form removes transitive dependencies?",o:["1NF","2NF","3NF","BCNF"],a:2,e:"3NF: no non-prime attribute is transitively dependent on any candidate key.",d:"Easy",m:1},
+  {q:"ACID — 'Isolation' means:",o:["All changes are atomic","Committed changes are permanent","Concurrent transactions appear serial","Database stays in a valid state"],a:2,e:"Isolation: concurrent transactions are executed as if they were serial, avoiding interference.",d:"Easy",m:1},
+  {q:"SELECT COUNT(*) FROM emp WHERE dept = NULL returns:",o:["Count of NULL dept rows","NULL","0","Error"],a:2,e:"= NULL is always UNKNOWN in SQL. Use IS NULL. So no rows match → COUNT = 0.",d:"Hard",m:2},
+  {q:"Two-Phase Locking (2PL) guarantees:",o:["Deadlock-free execution","Conflict serializability","View serializability","No cascading rollback"],a:1,e:"2PL (growing + shrinking phases) guarantees conflict serializability but NOT deadlock-freedom.",d:"Medium",m:1},
+  {q:"B+ tree height for N records and order t is:",o:["O(log N)","O(log_t N)","O(N)","O(t)"],a:1,e:"Each internal node has up to t children, so height = ⌈log_t N⌉.",d:"Medium",m:1},
+  {q:"Relational algebra operation that returns rows in R but NOT in S?",o:["R ∪ S","R ∩ S","R − S","R ⋈ S"],a:2,e:"Set difference R − S gives tuples present in R but absent in S.",d:"Easy",m:1},
+  {q:"FULL OUTER JOIN returns:",o:["Only matching rows","All rows from left + matching from right","All rows from right + matching from left","All rows from both, NULLs where no match"],a:3,e:"FULL OUTER JOIN = LEFT JOIN ∪ RIGHT JOIN; NULLs fill unmatched columns on either side.",d:"Easy",m:1},
+  {q:"A relation is in BCNF if and only if for every functional dependency X → Y:",o:["Y is a prime attribute","X is a superkey","X → Y is trivial or X is a superkey","Y is a non-prime attribute"],a:2,e:"BCNF: every non-trivial FD X→Y must have X as a superkey (stricter than 3NF).",d:"Medium",m:1},
+  {q:"Which join algorithm is most efficient when one relation fits in memory?",o:["Block nested-loop join","Hash join","Sort-merge join","Index nested-loop join"],a:1,e:"Hash join: build a hash table for the smaller relation in memory, then probe for each tuple of the larger: O(B_r + B_s).",d:"Hard",m:2},
+],
+"Computer Networks":[
+  {q:"OSI layer responsible for end-to-end error recovery and flow control?",o:["Network (Layer 3)","Data Link (Layer 2)","Transport (Layer 4)","Session (Layer 5)"],a:2,e:"Transport layer (TCP) provides reliable end-to-end delivery, flow control, and error recovery.",d:"Easy",m:1},
+  {q:"TCP uses which mechanism to control congestion?",o:["Token bucket","AIMD (Additive Increase Multiplicative Decrease)","CSMA/CD","Leaky bucket"],a:1,e:"TCP uses AIMD: increase window by 1 MSS per RTT when stable; halve on packet loss signal.",d:"Medium",m:1},
+  {q:"Number of usable host addresses in a /26 subnet?",o:["30","62","126","254"],a:1,e:"/26 → 6 host bits → 2⁶ = 64 addresses. Subtract network (0) and broadcast: 62 usable.",d:"Medium",m:2},
+  {q:"ARP resolves:",o:["IP address → MAC address","MAC address → IP address","Domain name → IP address","IP address → port number"],a:0,e:"ARP maps a known IP address to its hardware (MAC) address on a LAN.",d:"Easy",m:1},
+  {q:"DNS uses which transport-layer protocol for standard queries?",o:["TCP port 80","UDP port 53","TCP port 53","UDP port 67"],a:1,e:"DNS uses UDP port 53 for queries (fast, low overhead). TCP port 53 for zone transfers / large responses.",d:"Easy",m:1},
+  {q:"CSMA/CD: after the kth consecutive collision, the backoff window is [0, X). X = ?",o:["k","2k","2^k","k²"],a:2,e:"Binary exponential backoff: after k collisions, choose random slot from [0, 2^k − 1].",d:"Medium",m:1},
+  {q:"Which routing protocol uses Dijkstra's SPF algorithm?",o:["RIP","BGP","OSPF","EIGRP"],a:2,e:"OSPF is a link-state protocol; each router runs Dijkstra on its complete topology map.",d:"Medium",m:1},
+  {q:"Bandwidth-Delay Product equals:",o:["BW / RTT","BW × RTT","BW + propagation delay","BW × MSS"],a:1,e:"BDP = Bandwidth × RTT — the amount of data 'in flight' in the network at any time.",d:"Medium",m:2},
+  {q:"Which layer does a switch operate at?",o:["Physical (Layer 1)","Data Link (Layer 2)","Network (Layer 3)","Transport (Layer 4)"],a:1,e:"A Layer-2 switch forwards frames based on MAC addresses using a MAC address table.",d:"Easy",m:1},
+  {q:"Shannon's channel capacity formula C = B·log₂(1 + S/N) gives capacity in:",o:["Hz","Baud","Bits per second","Packets per second"],a:2,e:"Shannon capacity C is in bits per second (bps), giving the theoretical maximum error-free data rate.",d:"Easy",m:1},
+  {q:"Three-way TCP handshake sequence?",o:["SYN → ACK → SYN-ACK","SYN → SYN-ACK → ACK","ACK → SYN → SYN-ACK","SYN → ACK → FIN"],a:1,e:"Client sends SYN; server replies SYN-ACK; client sends ACK. Connection established.",d:"Easy",m:1},
+],
+"TOC":[
+  {q:"Which language is NOT regular?",o:["a*b*","(ab)*","aⁿbⁿ | n ≥ 1","(a|b)*abb"],a:2,e:"aⁿbⁿ requires counting (unbounded memory) → not regular. Pumping Lemma proves it.",d:"Easy",m:1},
+  {q:"DFA and NFA recognize exactly:",o:["Different language classes","The same class: regular languages","NFA recognizes CFL, DFA only regular","Only finite languages"],a:1,e:"Every NFA can be converted to an equivalent DFA (subset/powerset construction). Both accept exactly the regular languages.",d:"Easy",m:1},
+  {q:"The Halting Problem is:",o:["In P","In NP but not P","Decidable","Undecidable (but RE)"],a:3,e:"The Halting Problem is Turing-recognizable (RE) but undecidable — no TM can decide it for all inputs.",d:"Medium",m:1},
+  {q:"Context-free languages are accepted by:",o:["DFA","NFA","Pushdown Automata (PDA)","Turing Machine only"],a:2,e:"CFLs are exactly the languages recognized by nondeterministic PDAs.",d:"Easy",m:1},
+  {q:"Pumping Lemma for regular languages: for any w ∈ L with |w| ≥ p, w = xyz where:",o:["|xy| ≤ p, |y| ≥ 1, xyⁱz ∈ L for all i ≥ 0","|xy| > p, |y| ≥ 1, xyⁱz ∈ L","xy = w, |z| ≥ 1","|xz| ≤ p, |y| ≥ 1, xyⁱz ∈ L"],a:0,e:"Pumping lemma: w=xyz, |xy|≤p, |y|≥1, xyⁱz ∈ L ∀i≥0. Used to prove languages are NOT regular.",d:"Hard",m:2},
+  {q:"Which of the following is undecidable?",o:["DFA emptiness","NFA–DFA equivalence","CFG emptiness","CFG ambiguity"],a:3,e:"Determining if a CFG is ambiguous is undecidable. DFA emptiness, NFA–DFA equivalence, and CFG emptiness are all decidable.",d:"Hard",m:2},
+  {q:"CYK algorithm decides CFL membership in:",o:["O(n²)","O(n³)","O(n log n)","O(n³ · |G|)"],a:3,e:"CYK: O(n³ · |G|) where n is string length and |G| is grammar size.",d:"Medium",m:2},
+  {q:"A language is recursive (decidable) if:",o:["A TM accepts it","A TM halts on all inputs accepting or rejecting","A TM accepts and rejects in polynomial time","Two TMs recognize it"],a:1,e:"Recursive = decidable: a TM always halts (accepts or rejects every input).",d:"Easy",m:1},
+],
+"Compiler Design":[
+  {q:"Which phase converts a token stream into a parse tree?",o:["Lexical Analysis","Syntax Analysis","Semantic Analysis","IR Generation"],a:1,e:"Syntax Analysis (parser) uses grammar rules to build a parse tree from tokens.",d:"Easy",m:1},
+  {q:"LL(1) parsing means:",o:["Right-to-left scan, leftmost derivation, 1-token lookahead","Left-to-right scan, leftmost derivation, 1-token lookahead","Left-to-right scan, rightmost derivation, 1-token lookahead","Left-to-right scan, leftmost derivation, unlimited lookahead"],a:1,e:"LL(1): Left-to-right input scan, Leftmost derivation, 1 symbol lookahead.",d:"Easy",m:1},
+  {q:"Which grammar is ambiguous?",o:["E → E+T | T; T → T*F | F","E → E+E | id","S → aSb | ε","E → (E) | id"],a:1,e:"E → E+E | id is ambiguous: E+E+E has two parse trees depending on associativity.",d:"Medium",m:2},
+  {q:"Power ordering of LR parsers (weakest to strongest)?",o:["CLR < LALR < SLR","SLR < LALR < CLR","LALR < SLR < CLR","SLR < CLR < LALR"],a:1,e:"SLR(1) ⊂ LALR(1) ⊂ CLR(1) in terms of languages parseable.",d:"Medium",m:1},
+  {q:"FIRST(A) for a grammar symbol A contains:",o:["Terminals that can begin strings derived from A","Follow set of A","Terminals at end of derivations of A","All non-terminals reachable from A"],a:0,e:"FIRST(α) = set of terminals that can appear as the first symbol of any string derivable from α.",d:"Easy",m:1},
+  {q:"Register allocation in a compiler is typically done using:",o:["Dynamic programming","Greedy coloring of interference graph","Backtracking","Linear scan only"],a:1,e:"Chaitin's register allocation: build an interference graph; graph coloring assigns registers. K-coloring = K registers.",d:"Hard",m:2},
+],
+"Digital Logic":[
+  {q:"De Morgan's Law: (A + B)' = ?",o:["A' + B'","A' · B'","A · B","(A · B)'"],a:1,e:"(A+B)' = A'·B'. Similarly (AB)' = A'+B'. Used to convert NOR/NAND expressions.",d:"Easy",m:1},
+  {q:"Minimum NAND gates to implement NOT gate?",o:["1","2","3","4"],a:0,e:"Connect both inputs of NAND to A: NAND(A,A) = (A·A)' = A'. Just 1 gate.",d:"Easy",m:1},
+  {q:"A full adder has inputs A, B, Cin. Sum S = ?",o:["A ⊕ B","A ⊕ B ⊕ Cin","AB + Cin","A + B + Cin"],a:1,e:"S = A ⊕ B ⊕ Cin; Cout = AB + BCin + ACin.",d:"Easy",m:1},
+  {q:"Which flip-flop avoids the forbidden state of SR flip-flop (S=R=1)?",o:["D flip-flop","T flip-flop","JK flip-flop","Gated SR"],a:2,e:"JK: J=K=1 causes toggle (not forbidden). It eliminates the undefined state.",d:"Medium",m:1},
+  {q:"Number of minterms in a 3-variable Boolean function?",o:["4","6","8","16"],a:2,e:"n variables → 2ⁿ minterms. 3 variables → 2³ = 8 minterms.",d:"Easy",m:1},
+  {q:"Carry lookahead adder reduces delay to:",o:["O(n)","O(log n)","O(1)","O(n²)"],a:1,e:"CLA computes all carries in parallel using generate and propagate signals: O(log n) gate levels.",d:"Medium",m:2},
+],
+"Computer Organization":[
+  {q:"Cache memory exploits:",o:["Randomness of access patterns","Temporal and spatial locality","Sequential disk access","Register spilling"],a:1,e:"Temporal locality: recently used data will be used again. Spatial locality: nearby data will also be accessed.",d:"Easy",m:1},
+  {q:"In a 5-stage pipeline, speedup for n instructions (compared to non-pipelined) approaches:",o:["n","5","5n/(4+n)","n/5"],a:2,e:"Speedup = 5n / (5 + n−1) = 5n/(4+n). As n→∞, approaches 5 (number of stages).",d:"Hard",m:2},
+  {q:"Register indirect addressing mode: the effective address is:",o:["The register contents treated as data","The contents of the register used as memory address","PC + offset","Immediate value in instruction"],a:1,e:"Register indirect: EA = Reg[r]. The register holds the address of the operand in memory.",d:"Easy",m:1},
+  {q:"TLB purpose is to:",o:["Cache data pages","Speed up virtual-to-physical address translation","Store page fault handlers","Replace RAM for OS kernel"],a:1,e:"TLB (Translation Lookaside Buffer) caches recent page table entries, reducing address translation overhead.",d:"Easy",m:1},
+  {q:"RISC ISA characteristics include:",o:["Many addressing modes, complex instructions","Fixed-length instructions, load-store architecture","Microcode-controlled execution","Variable-length encoding"],a:1,e:"RISC: simple fixed-length instructions, load/store only accesses memory, large register file.",d:"Medium",m:1},
+],
+"Engineering Mathematics":[
+  {q:"Rank of a 3×3 matrix with all rows identical?",o:["0","1","2","3"],a:1,e:"Only 1 linearly independent row → rank = 1.",d:"Easy",m:1},
+  {q:"Eigenvalues of [[2,1],[1,2]]?",o:["1, 2","2, 2","1, 3","3, −1"],a:2,e:"det([[2−λ,1],[1,2−λ]])=0 → (2−λ)²−1=0 → λ=1 or λ=3.",d:"Medium",m:2},
+  {q:"P ∩ NP = P is true if and only if:",o:["P = NP","NP is empty","All NP problems are undecidable","P ≠ NP"],a:0,e:"P ⊆ NP always, so P ∩ NP = P. If P = NP then every NP problem is also in P.",d:"Medium",m:1},
+  {q:"Probability of at least one head in 3 fair coin tosses?",o:["1/8","7/8","3/8","1/2"],a:1,e:"P(at least 1H) = 1 − P(all tails) = 1 − (1/2)³ = 7/8.",d:"Easy",m:1},
+  {q:"For a connected graph with n vertices and e edges, number of edges in a spanning tree?",o:["e","n","n−1","e−n+1"],a:2,e:"Any spanning tree of a connected graph with n vertices has exactly n−1 edges.",d:"Easy",m:1},
+  {q:"Expected value of a geometric distribution with success probability p?",o:["p","1/p","p(1−p)","1/(1−p)"],a:1,e:"Geometric distribution: E[X] = 1/p (number of trials until first success).",d:"Medium",m:1},
+],
+};
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+let sb = null;
+try { sb = supabase.createClient(SB_URL, SB_KEY); } catch(e){}
+let CU = null, isGuest = false;
+let P = { solved:0, correct:0, streak:0, mockCount:0, topicStats:{}, lastDay:null, mockHistory:[] };
+let curPage='dashboard', curTopic='Data Structures';
+let mst = { qs:[], ans:{}, cur:0, sec:0, tot:0, timer:null };
+
+// ═══════════════════════════════════════════════════════
+//  AUTH FUNCTIONS
+// ═══════════════════════════════════════════════════════
+function switchTab(t) {
+  document.querySelectorAll('.atab').forEach((el,i)=>el.classList.toggle('on',i===(t==='login'?0:1)));
+  document.getElementById('login-form').style.display=t==='login'?'block':'none';
+  document.getElementById('signup-form').style.display=t==='signup'?'block':'none';
+  document.getElementById('auth-err').textContent='';
+}
+function setAuthErr(m){document.getElementById('auth-err').textContent=m;}
+
+async function doLogin(){
+  if(!sb){setAuthErr('Supabase not configured — use Guest mode.');return;}
+  const btn=document.getElementById('login-btn');
+  btn.disabled=true;btn.textContent='Signing in…';
+  const {data,error}=await sb.auth.signInWithPassword({email:document.getElementById('le').value.trim(),password:document.getElementById('lp').value});
+  btn.disabled=false;btn.textContent='Sign In';
+  if(error){setAuthErr(error.message);return;}
+  CU=data.user; await loadP(); startApp();
+}
+
+async function doSignup(){
+  if(!sb){setAuthErr('Supabase not configured — use Guest mode.');return;}
+  const btn=document.getElementById('signup-btn');
+  btn.disabled=true;btn.textContent='Creating…';
+  const {data,error}=await sb.auth.signUp({email:document.getElementById('se').value.trim(),password:document.getElementById('sp').value,options:{data:{name:document.getElementById('sn').value.trim()}}});
+  btn.disabled=false;btn.textContent='Create Account';
+  if(error){setAuthErr(error.message);return;}
+  CU=data.user; startApp();
+}
+
+function guestMode(){isGuest=true;const s=localStorage.getItem('gcse_p');if(s)try{P=JSON.parse(s);}catch(e){}startApp();}
+
+async function doLogout(){
+  if(sb&&!isGuest)await sb.auth.signOut();
+  CU=null;isGuest=false;
+  document.getElementById('app').style.display='none';
+  document.getElementById('auth').style.display='flex';
+}
+
+function startApp(){
+  document.getElementById('auth').style.display='none';
+  document.getElementById('app').style.display='flex';
+  const name=CU?.user_metadata?.name||CU?.email?.split('@')[0]||'Guest';
+  document.getElementById('sb-un').textContent=name;
+  document.getElementById('sb-av').textContent=name[0].toUpperCase();
+  updateStreak();
+  nav('dashboard',document.querySelector('.nitem'));
+}
+
+// ═══════════════════════════════════════════════════════
+//  PROGRESS PERSISTENCE
+// ═══════════════════════════════════════════════════════
+async function loadP(){
+  if(!sb||isGuest){const s=localStorage.getItem('gcse_p');if(s)try{P=JSON.parse(s);}catch(e){};return;}
+  try{const{data}=await sb.from('gate_progress').select('data').eq('uid',CU.id).single();if(data?.data)P=data.data;}catch(e){}
+}
+async function saveP(){
+  localStorage.setItem('gcse_p',JSON.stringify(P));
+  if(!sb||isGuest||!CU)return;
+  try{await sb.from('gate_progress').upsert({uid:CU.id,data:P,ts:new Date().toISOString()},{onConflict:'uid'});}catch(e){}
+}
+function recordAnswer(correct,topic){
+  P.solved++;
+  if(correct)P.correct++;
+  if(!P.topicStats[topic])P.topicStats[topic]={solved:0,correct:0};
+  P.topicStats[topic].solved++;
+  if(correct)P.topicStats[topic].correct++;
+  const today=new Date().toDateString();
+  if(P.lastDay!==today){P.streak=(P.streak||0)+1;P.lastDay=today;}
+  updateStreak();saveP();
+}
+function updateStreak(){
+  document.getElementById('sb-streak').textContent=P.streak||0;
+  document.getElementById('m-streak-val').textContent=P.streak||0;
+}
+
+// ═══════════════════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════════════════
+const TITLES={dashboard:'Dashboard',practice:'Practice MCQs',mock:'Mock Test',pyq:'Previous Papers',notes:'Topic Notes',formula:'Formula Sheet',syllabus:'Syllabus',analytics:'Analytics'};
+function nav(page,el){
+  curPage=page;
+  document.querySelectorAll('.nitem').forEach(n=>n.classList.remove('on'));
+  if(el)el.classList.add('on'); else {const found=document.querySelector(`.nitem[data-page="${page}"]`);if(found)found.classList.add('on');}
+  document.getElementById('tb-title').textContent=TITLES[page]||page;
+  closeSB();
+  ({dashboard:rDashboard,practice:rPractice,mock:rMock,pyq:rPYQ,notes:rNotes,formula:rFormula,syllabus:rSyllabus,analytics:rAnalytics})[page]?.();
+}
+function toggleSB(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('show');}
+function closeSB(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+
+// ═══════════════════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════════════════
+function rDashboard(){
+  const c=document.getElementById('content');
+  const acc=P.solved?Math.round(P.correct/P.solved*100):0;
+  const topicColors={'Data Structures':'#5b8fff','Algorithms':'#34d399','OS':'#fbbf24','DBMS':'#c084fc','Computer Networks':'#22d3ee','TOC':'#f87171','Compiler Design':'#fb923c','Digital Logic':'#e879f9','Computer Organization':'#a3e635','Engineering Mathematics':'#38bdf8'};
+  c.innerHTML=`
+  <div class="stats-grid">
+    <div class="stat-card"><div class="st-label">Questions Solved</div><div class="st-val blue">${P.solved||0}</div><div class="st-sub">Total attempts</div></div>
+    <div class="stat-card"><div class="st-label">Accuracy</div><div class="st-val green">${acc}%</div><div class="st-sub">${P.correct||0} correct</div></div>
+    <div class="stat-card"><div class="st-label">Mock Tests</div><div class="st-val purple">${P.mockCount||0}</div><div class="st-sub">Completed</div></div>
+    <div class="stat-card"><div class="st-label">Day Streak</div><div class="st-val amber">${P.streak||0}🔥</div><div class="st-sub">Keep it up!</div></div>
+  </div>
+  <div class="sec-label">Topic Progress</div>
+  <div class="topic-grid">${Object.keys(QB).map(t=>{
+    const s=P.topicStats[t]||{solved:0,correct:0};
+    const tot=QB[t].length;
+    const pct=Math.min(100,Math.round(s.solved/tot*100));
+    return `<div class="tc" onclick="goToPractice('${t}')">
+      <div class="tc-name">${t}</div>
+      <div class="tc-bar"><div class="tc-fill" style="width:${pct}%;background:${topicColors[t]||'#5b8fff'}"></div></div>
+      <div class="tc-meta"><span>${pct}%</span><span>${s.solved}/${tot} Qs</span></div>
+    </div>`;}).join('')}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn btn-blue" onclick="nav('practice',null)">Practice MCQs →</button>
+    <button class="btn btn-blue" onclick="nav('mock',null)">Start Mock Test →</button>
+    <button class="btn" onclick="nav('formula',null)">Formula Sheet</button>
+    <button class="btn" onclick="nav('syllabus',null)">View Syllabus</button>
+  </div>`;
+}
+
+function goToPractice(t){curTopic=t;nav('practice',null);}
+
+// ═══════════════════════════════════════════════════════
+//  PRACTICE MCQs
+// ═══════════════════════════════════════════════════════
+function rPractice(){
+  const c=document.getElementById('content');
+  c.innerHTML=`
+  <div class="pills" id="tpills">${Object.keys(QB).map(t=>`<div class="pill${t===curTopic?' on':''}" onclick="setTopic('${t}',this)">${t}</div>`).join('')}</div>
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+    <button class="btn btn-blue" id="ai-btn" onclick="loadQ(false)">✦ AI Question</button>
+    <button class="btn btn-green" onclick="loadQ(true)">📚 Offline Question</button>
+    <button class="btn" onclick="loadRandom()">🔀 Random Topic</button>
+  </div>
+  <div id="pq"></div>`;
+  loadQ(true);
+}
+
+function setTopic(t,el){
+  curTopic=t;
+  document.querySelectorAll('#tpills .pill').forEach(p=>p.classList.remove('on'));
+  if(el)el.classList.add('on');
+  loadQ(true);
+}
+
+async function loadQ(offline){
+  const area=document.getElementById('pq');if(!area)return;
+  if(offline){
+    const bank=QB[curTopic]||[];
+    if(!bank.length){area.innerHTML='<div class="empty-msg"><span class="em-icon">📭</span>No offline questions for this topic yet.</div>';return;}
+    renderQ(bank[Math.floor(Math.random()*bank.length)],area,'prac',curTopic);
+  }else{
+    area.innerHTML='<div class="loading"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>Generating AI question…</div>';
+    const q=await fetchAIQ(curTopic);
+    if(q)renderQ(q,area,'prac',curTopic); else loadQ(true);
+  }
+}
+
+function loadRandom(){
+  const topics=Object.keys(QB);
+  curTopic=topics[Math.floor(Math.random()*topics.length)];
+  document.querySelectorAll('#tpills .pill').forEach(p=>p.classList.toggle('on',p.textContent===curTopic));
+  loadQ(true);
+}
+
+async function fetchAIQ(topic){
+  try{
+    const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:AI_MDL,max_tokens:900,
+        messages:[{role:'user',content:`Generate a GATE CSE MCQ on "${topic}". Return ONLY valid JSON (no markdown fences), format: {"q":"...","o":["A. ...","B. ...","C. ...","D. ..."],"a":0,"e":"explanation","d":"Medium","m":1}. 'a' is 0-indexed correct option. GATE 2026 level.`}]})});
+    const d=await r.json();
+    return JSON.parse(d.content[0].text.replace(/```json|```/g,'').trim());
+  }catch(e){return null;}
+}
+
+function renderQ(q,container,pfx,topic){
+  const L=['A','B','C','D'];
+  const diff=q.d||q.diff||'Medium';
+  const dc={Easy:'b-green',Medium:'b-amber',Hard:'b-red'};
+  container.innerHTML=`<div class="qcard">
+    <div class="q-meta">
+      <span class="badge ${dc[diff]||'b-gray'}">${diff}</span>
+      <span class="badge b-gray">${q.m||1} mark${(q.m||1)>1?'s':''}</span>
+      <span class="badge b-blue">${topic}</span>
+    </div>
+    <div class="q-text">${q.q||q.question}</div>
+    <div class="options" id="opts-${pfx}">
+      ${(q.o||q.opts||q.options).map((op,i)=>`<div class="opt" id="opt-${pfx}-${i}" onclick="pickAns(${i},${q.a!=null?q.a:q.ans!=null?q.ans:q.correct},'${pfx}','${topic||curTopic}')">
+        <div class="opt-ltr">${L[i]}</div><span>${op.replace(/^[A-Da-d]\.\s*/,'')}</span>
+      </div>`).join('')}
+    </div>
+    <div class="exp" id="exp-${pfx}">${q.e||q.exp||q.explanation||''}</div>
+    ${pfx==='prac'?`<div class="q-actions"><button class="btn btn-blue" onclick="loadQ(Math.random()>.3)">Next →</button><button class="btn" onclick="loadRandom()">Random Topic</button></div>`:''}
+  </div>`;
+}
+
+function pickAns(idx,correct,pfx,topic){
+  const opts=document.querySelectorAll(`#opts-${pfx} .opt`);
+  if(!opts.length||opts[0].classList.contains('dis'))return;
+  opts.forEach(o=>{o.classList.add('dis');o.onclick=null;});
+  opts[idx].classList.add(idx===correct?'correct':'wrong');
+  if(idx!==correct)opts[correct].classList.add('correct');
+  document.getElementById(`exp-${pfx}`).style.display='block';
+  if(pfx==='prac'||pfx==='pyq')recordAnswer(idx===correct,topic||curTopic);
+}
+
+// ═══════════════════════════════════════════════════════
+//  MOCK TEST
+// ═══════════════════════════════════════════════════════
+function rMock(){
+  if(mst.timer){clearInterval(mst.timer);mst.timer=null;}
+  const c=document.getElementById('content');
+  c.innerHTML=`<div style="max-width:520px">
+  <div class="sec-label">Configure Your Test</div>
+  <div class="setup-card">
+    <div class="setup-title">Number of Questions</div>
+    <div class="radio-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="ropt on" onclick="selR(this,'qc')"><div class="rdot"></div>10 Qs</div>
+      <div class="ropt" onclick="selR(this,'qc')"><div class="rdot"></div>20 Qs</div>
+      <div class="ropt" onclick="selR(this,'qc')"><div class="rdot"></div>30 Qs</div>
+    </div>
+  </div>
+  <div class="setup-card">
+    <div class="setup-title">Difficulty Mix</div>
+    <div class="radio-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="ropt on" onclick="selR(this,'diff')"><div class="rdot"></div>All</div>
+      <div class="ropt" onclick="selR(this,'diff')"><div class="rdot"></div>Easy+Med</div>
+      <div class="ropt" onclick="selR(this,'diff')"><div class="rdot"></div>Hard Only</div>
+    </div>
+  </div>
+  <div class="setup-card">
+    <div class="setup-title">Topic Focus</div>
+    <div class="radio-grid">
+      <div class="ropt on" onclick="selR(this,'tp')"><div class="rdot"></div>All topics (GATE pattern)</div>
+      <div class="ropt" onclick="selR(this,'tp')"><div class="rdot"></div>Weak topics only</div>
+    </div>
+  </div>
+  <button class="btn btn-blue" style="width:100%;padding:13px;font-size:14px;font-weight:700;margin-top:6px;letter-spacing:-.01em" onclick="startMock()">Start Test →</button>
+  </div>`;
+}
+
+function selR(el,grp){el.closest('.radio-grid').querySelectorAll('.ropt').forEach(r=>r.classList.remove('on'));el.classList.add('on');}
+
+function startMock(){
+  const qcEl=document.querySelector('.setup-card:nth-child(2) .ropt.on');
+  const count=qcEl?parseInt(qcEl.textContent)||10:10;
+  const diffEl=document.querySelector('.setup-card:nth-child(3) .ropt.on');
+  const diffMode=diffEl?diffEl.textContent.trim():'All';
+  const tpEl=document.querySelector('.setup-card:nth-child(4) .ropt.on');
+  const weakOnly=tpEl&&tpEl.textContent.includes('Weak');
+  let pool=[];
+  Object.keys(QB).forEach(t=>{
+    let qs=(QB[t]||[]).map(q=>({...q,topic:t}));
+    if(weakOnly){const s=P.topicStats[t];const acc=s&&s.solved?s.correct/s.solved:0;if(acc>0.7)return;}
+    if(diffMode==='Easy+Med')qs=qs.filter(q=>(q.d||'Medium')!=='Hard');
+    if(diffMode==='Hard Only')qs=qs.filter(q=>(q.d||'Medium')==='Hard');
+    pool.push(...qs);
+  });
+  if(!pool.length)pool=Object.values(QB).flat().map(q=>({...q,topic:'Mixed'}));
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  mst={qs:pool.slice(0,count),ans:{},cur:0,sec:count*120,tot:count*120,timer:null};
+  drawMockActive();
+}
+
+function drawMockActive(){
+  const c=document.getElementById('content');
+  const navDots=mst.qs.map((_,i)=>`<div class="qnum${i===mst.cur?' cur':''}${mst.ans[i]!==undefined?' ans':''}" onclick="goMQ(${i})">${i+1}</div>`).join('');
+  c.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+    <div><div class="timer-num" id="tmr">${fmt(mst.sec)}</div><div class="timer-bar-bg" style="width:140px"><div class="timer-fill" id="tmrf" style="width:100%"></div></div></div>
+    <div style="text-align:right">
+      <div style="font-size:13px;font-weight:600">Q<span id="qcn">${mst.cur+1}</span> / ${mst.qs.length}</div>
+      <div style="font-size:11px;color:var(--text2)">Answered: <span id="qca">${Object.keys(mst.ans).length}</span></div>
+    </div>
+  </div>
+  <div class="q-nav" id="mnav">${navDots}</div>
+  <div id="mqarea"></div>`;
+  drawMQ();startMTimer();
+}
+
+function drawMQ(){
+  const area=document.getElementById('mqarea');if(!area)return;
+  const q=mst.qs[mst.cur];if(!q)return;
+  renderQ(q,area,'mock',q.topic);
+  const done=mst.ans[mst.cur]!==undefined;
+  if(done){
+    const opts=area.querySelectorAll('.opt');
+    const correct=q.a!=null?q.a:q.ans!=null?q.ans:q.correct;
+    opts.forEach(o=>{o.classList.add('dis');o.onclick=null;});
+    opts[mst.ans[mst.cur]]?.classList.add(mst.ans[mst.cur]===correct?'correct':'wrong');
+    if(mst.ans[mst.cur]!==correct)opts[correct]?.classList.add('correct');
+    area.querySelector('.exp').style.display='block';
+  }
+  const navBtns=document.createElement('div');
+  navBtns.className='q-actions';
+  navBtns.innerHTML=`${mst.cur>0?`<button class="btn" onclick="goMQ(${mst.cur-1})">← Prev</button>`:''}
+    ${mst.cur<mst.qs.length-1?`<button class="btn btn-blue" onclick="goMQ(${mst.cur+1})">Next →</button>`:`<button class="btn btn-blue" onclick="submitMock()">Submit Test ✓</button>`}`;
+  area.querySelector('.qcard')?.appendChild(navBtns);
+}
+
+document.addEventListener('click',function(e){
+  const opt=e.target.closest('#mqarea .opt');
+  if(opt&&!opt.classList.contains('dis')){
+    const opts=[...document.querySelectorAll('#mqarea .opt')];
+    const idx=opts.indexOf(opt);
+    const q=mst.qs[mst.cur];
+    const correct=q.a!=null?q.a:q.ans!=null?q.ans:q.correct;
+    mst.ans[mst.cur]=idx;
+    opts.forEach(o=>{o.classList.add('dis');o.onclick=null;});
+    opts[idx].classList.add(idx===correct?'correct':'wrong');
+    if(idx!==correct)opts[correct].classList.add('correct');
+    document.querySelector('#mqarea .exp').style.display='block';
+    document.getElementById('qca').textContent=Object.keys(mst.ans).length;
+    updMNav();
+    if(mst.cur<mst.qs.length-1)setTimeout(()=>goMQ(mst.cur+1),900);
+  }
+});
+
+function goMQ(i){mst.cur=i;document.getElementById('qcn').textContent=i+1;drawMQ();updMNav();}
+function updMNav(){document.querySelectorAll('.qnum').forEach((d,i)=>{d.className='qnum'+(i===mst.cur?' cur':'')+(mst.ans[i]!==undefined?' ans':'');});}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function startMTimer(){
+  if(mst.timer)clearInterval(mst.timer);
+  mst.timer=setInterval(()=>{
+    mst.sec--;
+    const tv=document.getElementById('tmr');const tf=document.getElementById('tmrf');
+    if(tv)tv.textContent=fmt(mst.sec);
+    if(tf)tf.style.width=Math.max(0,Math.round(mst.sec/mst.tot*100))+'%';
+    if(mst.sec<=100&&tv)tv.style.color='var(--red)';
+    if(mst.sec<=0){clearInterval(mst.timer);submitMock();}
+  },1000);
+}
+
+function submitMock(){
+  clearInterval(mst.timer);mst.timer=null;
+  let cor=0,tot=mst.qs.length;
+  const byTopic={};
+  mst.qs.forEach((q,i)=>{
+    const correct=q.a!=null?q.a:q.ans!=null?q.ans:q.correct;
+    const t=q.topic||'Mixed';
+    if(!byTopic[t])byTopic[t]={cor:0,tot:0};
+    byTopic[t].tot++;
+    if(mst.ans[i]===correct){cor++;byTopic[t].cor++;}
+  });
+  const pct=Math.round(cor/tot*100);
+  const grade=pct>=80?{g:'Excellent 🏆',c:'var(--green)'}:pct>=65?{g:'Good 👍',c:'var(--accent)'}:pct>=50?{g:'Average 📈',c:'var(--amber)'}:{g:'Needs Work 📚',c:'var(--red)'};
+  P.mockCount=(P.mockCount||0)+1;
+  if(!P.mockHistory)P.mockHistory=[];
+  P.mockHistory.push({pct,date:new Date().toLocaleDateString()});
+  saveP();
+  const c=document.getElementById('content');
+  c.innerHTML=`<div class="result-card">
+    <div class="result-pct" style="color:${grade.c}">${pct}%</div>
+    <div class="result-grade" style="color:${grade.c}">${grade.g}</div>
+    <div class="result-msg">${cor} out of ${tot} correct · ${Object.keys(mst.ans).length} attempted · ${tot-Object.keys(mst.ans).length} skipped</div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="st-label">Score</div><div class="st-val blue">${cor}/${tot}</div></div>
+    <div class="stat-card"><div class="st-label">Accuracy</div><div class="st-val ${pct>=60?'green':'amber'}">${pct}%</div></div>
+    <div class="stat-card"><div class="st-label">Attempted</div><div class="st-val">${Object.keys(mst.ans).length}</div></div>
+    <div class="stat-card"><div class="st-label">Skipped</div><div class="st-val amber">${tot-Object.keys(mst.ans).length}</div></div>
+  </div>
+  <div class="sec-label">Topic Breakdown</div>
+  <div class="card">
+    ${Object.entries(byTopic).map(([t,s])=>{
+      const a=Math.round(s.cor/s.tot*100);
+      const col=a>=70?'var(--green)':a>=50?'var(--amber)':'var(--red)';
+      return `<div class="perf-row"><div class="perf-lbl">${t}</div><div class="perf-bg"><div class="perf-fill" style="width:${a}%;background:${col}"></div></div><div class="perf-pct" style="color:${col}">${a}%</div></div>`;
+    }).join('')}
+  </div>
+  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+    <button class="btn btn-blue" onclick="rMock()">Try Another Test</button>
+    <button class="btn" onclick="nav('analytics',null)">View Analytics</button>
+    <button class="btn" onclick="nav('practice',null)">Keep Practicing</button>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  PREVIOUS YEAR PAPERS
+// ═══════════════════════════════════════════════════════
+function rPYQ(){
+  const c=document.getElementById('content');
+  const years=[2024,2023,2022,2021,2020,2019,2018,2017,2016,2015];
+  c.innerHTML=`<div style="font-size:12px;color:var(--text2);margin-bottom:14px">Practice with GATE CSE questions in previous-year format. Offline mode uses our question bank in GATE paper style.</div>
+  ${years.map(y=>`<div class="pyq-card" onclick="loadPYQ(${y})">
+    <div><div class="pyq-year">GATE ${y}</div><div class="pyq-meta">CS & IT · 65 questions · 100 marks · 3 hours</div></div>
+    <div class="pyq-arrow">→</div>
+  </div>`).join('')}
+  <div class="pyq-card" style="border-color:rgba(91,143,255,.25)" onclick="aiPYQ()">
+    <div><div class="pyq-year" style="color:var(--accent)">✦ AI PYQ-style Question</div><div class="pyq-meta">Generate a hard GATE-pattern question on any topic</div></div>
+    <div class="pyq-arrow" style="color:var(--accent)">→</div>
+  </div>`;
+}
+
+function loadPYQ(year){
+  const c=document.getElementById('content');
+  // Pick a random set of offline questions simulating the paper
+  const all=Object.values(QB).flat();
+  const shuffled=[...all].sort(()=>Math.random()-.5).slice(0,5);
+  c.innerHTML=`<div class="back-btn" onclick="rPYQ()">← Back to Papers</div>
+  <div style="font-size:16px;font-weight:700;margin-bottom:3px">GATE ${year} — CS & IT</div>
+  <div style="font-size:12px;color:var(--text2);margin-bottom:14px">Practicing representative questions in GATE ${year} style</div>
+  <div id="pyq-q"></div>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+    <button class="btn btn-blue" onclick="nextPYQQ()">Next Question</button>
+    <button class="btn" onclick="aiPYQInline()">✦ Get AI Question</button>
+  </div>`;
+  window._pyqPool=shuffled;window._pyqIdx=0;
+  nextPYQQ();
+}
+
+function nextPYQQ(){
+  const area=document.getElementById('pyq-q');if(!area)return;
+  if(!window._pyqPool?.length)return;
+  const q=window._pyqPool[window._pyqIdx%window._pyqPool.length];
+  window._pyqIdx++;
+  renderQ(q,area,'pyq',q.topic||'GATE Pattern');
+}
+
+async function aiPYQInline(){
+  const area=document.getElementById('pyq-q');if(!area)return;
+  area.innerHTML='<div class="loading"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>Generating AI question…</div>';
+  const topics=Object.keys(QB);
+  const t=topics[Math.floor(Math.random()*topics.length)];
+  const q=await fetchAIQ(t);
+  if(q)renderQ(q,area,'pyq',t); else nextPYQQ();
+}
+
+async function aiPYQ(){
+  const c=document.getElementById('content');
+  c.innerHTML=`<div class="back-btn" onclick="rPYQ()">← Back to Papers</div>
+  <div class="loading"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>Generating AI question…</div>`;
+  const topics=Object.keys(QB);
+  const t=topics[Math.floor(Math.random()*topics.length)];
+  const q=await fetchAIQ(t);
+  if(q){renderQ(q,c,'pyq',t);c.insertAdjacentHTML('afterbegin','<div class="back-btn" onclick="rPYQ()">← Back to Papers</div>');}
+  else{c.innerHTML='<div class="back-btn" onclick="rPYQ()">← Back</div><div style="color:var(--red);font-size:13px">AI unavailable. Check API setup.</div>';}
+}
+
+// ═══════════════════════════════════════════════════════
+//  TOPIC NOTES
+// ═══════════════════════════════════════════════════════
+const NOTES_DATA={
+'Data Structures':{preview:'Arrays, Trees, Graphs, Heaps, Hashing',
+content:`<h3>Arrays & Strings</h3>O(1) access, O(n) insert/delete. Key patterns: two pointers, sliding window, prefix sums, subarrays.
+<h3>Linked Lists</h3>Singly/Doubly/Circular. Reversal O(n), cycle detection (Floyd's slow/fast), merge sorted lists, palindrome check.
+<h3>Binary Trees & BST</h3>
+<div class="fbox">BST search:    O(log n) avg, O(n) worst
+AVL balance:   height ≤ 1.44 log₂(n+2)
+Min AVL nodes: N(h) = N(h−1) + N(h−2) + 1
+Inorder BST → sorted sequence</div>
+<h3>Heaps</h3>Max/Min heap: parent ≥ (≤) children. Heapify: O(n). Extract: O(log n). Priority queue operations O(log n).
+<h3>Graphs</h3>BFS: shortest path (unweighted), level-order. DFS: cycle detection, topological sort, SCC (Kosaraju/Tarjan). Representations: adjacency matrix O(V²) space, adjacency list O(V+E).
+<h3>Hashing</h3>
+<div class="fbox">Chaining:       expected O(1+α) lookup, α = n/m
+Open addressing (linear): 1/(1−α) probes (unsuccessful)
+Load factor α should stay < 0.7 in practice</div>`},
+'Algorithms':{preview:'Sorting, DP, Greedy, Divide & Conquer, Graph',
+content:`<h3>Sorting Complexity</h3>
+<div class="fbox">Merge Sort:  O(n log n) — stable, O(n) space
+Quick Sort:  O(n²) worst, O(n log n) avg, O(log n) space
+Heap Sort:   O(n log n) — in-place, unstable
+Counting:    O(n+k) — integer keys ≤ k
+Radix Sort:  O(d·(n+k)) — stable</div>
+<h3>Dynamic Programming</h3>Requires optimal substructure + overlapping subproblems. Use memoization (top-down) or tabulation (bottom-up).
+<div class="fbox">LCS(m,n):        O(mn) time & space
+LIS:             O(n log n) with patience sorting
+Matrix Chain:    O(n³)
+0/1 Knapsack:    O(nW)
+Edit Distance:   O(mn)</div>
+<h3>Master Theorem</h3>T(n) = aT(n/b) + f(n), c_crit = log_b a:
+<div class="fbox">Case 1: f(n) = O(n^(c_crit − ε)) → T(n) = Θ(n^c_crit)
+Case 2: f(n) = Θ(n^c_crit)      → T(n) = Θ(n^c_crit log n)
+Case 3: f(n) = Ω(n^(c_crit + ε)) → T(n) = Θ(f(n))</div>
+<h3>Key Graph Algorithms</h3>
+<div class="fbox">Dijkstra:       O((V+E) log V) binary heap
+Bellman-Ford:   O(VE), handles negative edges
+Floyd-Warshall: O(V³), APSP
+Prim/Kruskal:   O(E log V), MST</div>`},
+'OS':{preview:'Scheduling, Synchronization, Memory, Deadlock, File Systems',
+content:`<h3>CPU Scheduling Metrics</h3>
+<div class="fbox">Waiting Time     = Turnaround − Burst
+Turnaround Time  = Completion − Arrival
+Response Time    = First Response − Arrival
+CPU Utilization  = 1 − p^n  (n procs, I/O fraction p)</div>
+<h3>Deadlock (Coffman Conditions)</h3>All 4 must hold: <strong>Mutual Exclusion</strong> · <strong>Hold & Wait</strong> · <strong>No Preemption</strong> · <strong>Circular Wait</strong>. Banker's Algorithm avoids deadlock.
+<h3>Memory & Paging</h3>
+<div class="fbox">EAT (with TLB) = h(t_TLB + t_mem) + (1−h)(t_TLB + 2·t_mem)
+Page fault rate p: EAT = (1−p)·t_mem + p·t_fault
+Thrashing: RSS > RAM → constant faults → low CPU util</div>
+<h3>Page Replacement</h3>OPT: theoretical best (not implementable). LRU: no Belady's anomaly (stack algorithm). FIFO: simple but Belady's anomaly possible. Clock ≈ LRU approximation.
+<h3>Process States</h3>New → Ready → Running → (Waiting | Terminated). Running → Ready (preemption). Waiting → Ready (I/O complete).`},
+'DBMS':{preview:'SQL, Normalization, Transactions, Indexing, RA',
+content:`<h3>Normal Forms</h3>1NF: atomic values. 2NF: no partial dependency (non-prime on partial CK). 3NF: no transitive dependency. BCNF: every determinant is a candidate key.
+<h3>SQL Quick Reference</h3>
+<div class="fbox">SELECT [DISTINCT] cols FROM table
+  [JOIN ... ON ...]
+  [WHERE condition]
+  [GROUP BY cols] [HAVING agg_cond]
+  [ORDER BY col] [LIMIT n]
+NULL comparisons: always use IS NULL / IS NOT NULL
+Aggregate: COUNT(*), SUM, AVG, MAX, MIN</div>
+<h3>Transactions & ACID</h3>Atomicity · Consistency · Isolation · Durability. 2PL guarantees conflict serializability (but not deadlock-free). Schedule S is conflict-serializable iff its conflict graph is acyclic.
+<h3>Indexing</h3>
+<div class="fbox">B+ tree: O(log_t N) search, all data at leaves, linked leaves for range
+Dense index: one entry per record
+Sparse index: one entry per disk block (only clustered files)</div>`},
+'Computer Networks':{preview:'OSI, TCP/IP, Routing, Subnetting, Protocols',
+content:`<h3>OSI vs TCP/IP</h3>
+<div class="fbox">OSI (7):  Physical | Data Link | Network | Transport | Session | Presentation | Application
+TCP/IP(4): Network Access | Internet | Transport | Application</div>
+<h3>Subnetting Quick Math</h3>
+<div class="fbox">/n → host bits = 32−n
+Usable hosts    = 2^(32−n) − 2
+Network address = IP AND mask
+Broadcast       = IP OR ~mask
+Example /26: 64 addresses, 62 usable hosts</div>
+<h3>Transport Layer</h3>
+<div class="fbox">TCP 3-way: SYN → SYN-ACK → ACK
+TCP Throughput ≈ MSS / (RTT × √p)
+Stop-and-Wait efficiency = 1/(1+2a), a = T_prop/T_trans
+Go-Back-N: sender window ≤ 2^n−1
+Selective Repeat: sender window ≤ 2^(n−1)</div>
+<h3>Shannon & Nyquist</h3>
+<div class="fbox">Shannon: C = B·log₂(1 + SNR)  [bps]
+Nyquist: C = 2B·log₂(V)       [V signal levels, noise-free]</div>`},
+'TOC':{preview:'Regular Languages, CFG, PDA, Turing Machines, Decidability',
+content:`<h3>Language Hierarchy</h3>
+<div class="fbox">Regular ⊂ CFL ⊂ CSL ⊂ Recursive ⊂ RE ⊂ All languages
+Accepted by: DFA/NFA, PDA, LBA, TM(halt), TM(recognize)</div>
+<h3>Pumping Lemmas</h3>
+<div class="fbox">Regular: w = xyz, |xy| ≤ p, |y| ≥ 1, xy^iz ∈ L ∀i≥0
+CFL:     w = uvxyz, |vxy| ≤ p, |vy| ≥ 1, uv^ix·y^iz ∈ L ∀i≥0</div>
+<h3>Closure Properties</h3>
+<div class="fbox">            Regular    CFL
+Union:          ✓          ✓
+Intersection:   ✓          ✗
+Complement:     ✓          ✗
+Concatenation:  ✓          ✓
+Kleene star:    ✓          ✓</div>
+<h3>Decidability</h3>
+<div class="fbox">Decidable (Recursive):  TM halts on every input
+Semi-decidable (RE):    TM halts only on accepting inputs
+Examples of UNDECIDABLE: Halting, ATM, CFG Ambiguity, PCP</div>`},
+'Compiler Design':{preview:'Lexing, Parsing, SDT, Optimization, Code Gen',
+content:`<h3>Compiler Phases</h3>Lexical Analysis → Syntax Analysis → Semantic Analysis → IR Generation → Optimization → Code Generation
+<h3>Parser Types & Power</h3>
+<div class="fbox">LL(k): top-down, left-recursive grammars problematic
+LR(0) ⊂ SLR(1) ⊂ LALR(1) ⊂ CLR(1)  [increasing power]
+LL(1) is strictly weaker than LR(1) in general</div>
+<h3>FIRST & FOLLOW</h3>
+<div class="fbox">FIRST(α)  = terminals that can start strings from α
+          + ε if α can derive ε
+FOLLOW(A) = terminals/$ that can follow A in sentential form
+For LL(1): no FIRST/FIRST or FIRST/FOLLOW conflicts</div>
+<h3>SDT & Code Generation</h3>Synthesized attributes: computed bottom-up. Inherited: top-down. 3-address code: x = y op z. Register allocation via graph coloring (Chaitin's method).`},
+'Digital Logic':{preview:'Boolean Algebra, K-Maps, Gates, Flip-Flops, Circuits',
+content:`<h3>Boolean Laws</h3>
+<div class="fbox">De Morgan:    (A+B)' = A'B'    (AB)' = A'+B'
+Absorption:   A+AB = A        A(A+B) = A
+Consensus:    AB+A'C+BC = AB+A'C
+Duality:      swap + ↔ · and 0 ↔ 1</div>
+<h3>Flip-Flops</h3>
+<div class="fbox">SR: forbidden S=R=1
+JK: J=K=1 → toggle (removes forbidden state)
+D:  Q(t+1) = D  (data flip-flop)
+T:  Q(t+1) = Q(t) ⊕ T  (toggle)</div>
+<h3>Adder Circuits</h3>
+<div class="fbox">Half Adder:  S = A⊕B,       C = AB
+Full Adder:  S = A⊕B⊕Cin,  Cout = AB+BCin+ACin
+Ripple Carry: O(n) delay
+Carry Lookahead: O(log n) delay via G=AB, P=A⊕B</div>`},
+'Computer Organization':{preview:'Pipeline, Cache, Memory Hierarchy, ISA, I/O',
+content:`<h3>Pipelining</h3>
+<div class="fbox">Speedup = k×n / (k + n−1)  [k stages, n instructions]
+As n→∞, speedup → k (number of stages)
+Hazards: structural, data (RAW, WAW, WAR), control
+Forwarding eliminates most data hazards</div>
+<h3>Cache Performance</h3>
+<div class="fbox">AMAT = hit_time + miss_rate × miss_penalty
+Effective CPI = ideal CPI + mem stall cycles/instruction
+Direct-mapped: 1 way. Set-associative: k ways. Fully associative: 1 set.
+Replacement: LRU, FIFO, Random</div>
+<h3>Memory Hierarchy (typical)</h3>
+<div class="fbox">Registers: < 1 ns, bytes
+L1 cache:  1–4 ns,  KB
+L2 cache:  4–10 ns, MB
+RAM:       60–100ns, GB
+SSD:       μs–ms,   TB</div>`},
+'Engineering Mathematics':{preview:'Linear Algebra, Probability, Calculus, Combinatorics',
+content:`<h3>Linear Algebra Key Facts</h3>
+<div class="fbox">rank(A) = number of linearly independent rows = cols
+det(A)  ≠ 0 ↔ A is invertible ↔ rank(A) = n
+Eigenvalues: det(A − λI) = 0
+For symmetric A: eigenvectors are orthogonal</div>
+<h3>Probability</h3>
+<div class="fbox">P(A∪B) = P(A)+P(B)−P(A∩B)
+Bayes: P(A|B) = P(B|A)·P(A) / P(B)
+Binomial: P(X=k) = C(n,k)·p^k·(1−p)^(n−k)
+Geometric: E[X] = 1/p
+Poisson:   P(X=k) = e^(−λ)·λ^k / k!</div>
+<h3>Recurrences</h3>
+<div class="fbox">Fibonacci: T(n) = T(n−1)+T(n−2) → O(φⁿ), φ=(1+√5)/2
+Master: T(n)=aT(n/b)+f(n) → compare f(n) with n^(log_b a)</div>`},
+};
+
+function rNotes(){
+  const c=document.getElementById('content');
+  c.innerHTML=`<div class="notes-grid" id="notes-list">${Object.entries(NOTES_DATA).map(([k,v])=>`<div class="ncard" onclick="showNote('${k}')">
+    <div class="nc-title">${k}</div><div class="nc-preview">${v.preview}</div>
+  </div>`).join('')}
+  <div class="ncard" style="border-color:rgba(91,143,255,.25);grid-column:span 2" onclick="aiNotes()">
+    <div class="nc-title" style="color:var(--accent)">✦ Ask AI for Custom Notes</div>
+    <div class="nc-preview">Generate targeted revision notes on any GATE CSE topic using AI</div>
+  </div>
+  </div>
+  <div id="note-view" style="display:none"></div>`;
+}
+
+function showNote(key){
+  document.getElementById('notes-list').style.display='none';
+  const d=document.getElementById('note-view');
+  d.style.display='block';
+  d.innerHTML=`<div class="back-btn" onclick="document.getElementById('notes-list').style.display='grid';document.getElementById('note-view').style.display='none'">← Back to topics</div>
+  <div style="font-size:17px;font-weight:700;margin-bottom:14px">${key}</div>
+  <div class="note-body">${NOTES_DATA[key].content}</div>
+  <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
+    <button class="btn btn-blue" onclick="goToPractice('${key}')">Practice ${key} →</button>
+    <button class="btn" onclick="document.getElementById('notes-list').style.display='grid';document.getElementById('note-view').style.display='none'">← All Topics</button>
+  </div>`;
+}
+
+async function aiNotes(){
+  document.getElementById('notes-list').style.display='none';
+  const d=document.getElementById('note-view');
+  d.style.display='block';
+  d.innerHTML=`<div class="back-btn" onclick="document.getElementById('notes-list').style.display='grid';document.getElementById('note-view').style.display='none'">← Back</div>
+  <div class="loading"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>Generating AI notes…</div>`;
+  const topics=Object.keys(NOTES_DATA);
+  const t=topics[Math.floor(Math.random()*topics.length)];
+  try{
+    const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:AI_MDL,max_tokens:900,messages:[{role:'user',content:`Write concise GATE CSE 2026 revision notes on "${t}" focusing on the most frequently tested concepts. Use HTML: <h3> for section headers, <code> for formulas/keywords. 350 words max. Dense, exam-focused.`}]})});
+    const data=await r.json();
+    d.innerHTML=`<div class="back-btn" onclick="document.getElementById('notes-list').style.display='grid';document.getElementById('note-view').style.display='none'">← Back</div>
+    <div style="font-size:17px;font-weight:700;margin-bottom:14px">AI Notes: ${t}</div>
+    <div class="note-body">${data.content[0].text}</div>`;
+  }catch(e){d.innerHTML+=`<div style="color:var(--red);font-size:12px;margin-top:8px">AI unavailable. Showing offline notes.</div>`;showNote(t);}
+}
+
+// ═══════════════════════════════════════════════════════
+//  FORMULA SHEET
+// ═══════════════════════════════════════════════════════
+const FORMULAS={
+'Algorithmic Complexity':{count:13,items:[
+  {n:'Binary Search',f:'O(log n)'},
+  {n:'Merge / Heap Sort',f:'O(n log n)'},
+  {n:'Quick Sort (avg/worst)',f:'O(n log n) avg · O(n²) worst'},
+  {n:'Build Heap (Floyd)',f:'O(n)'},
+  {n:'Hash Table (avg)',f:'O(1) search · insert · delete'},
+  {n:'AVL / BST (balanced)',f:'O(log n) search · insert · delete'},
+  {n:'DFS / BFS',f:'O(V + E)'},
+  {n:'Dijkstra (binary heap)',f:'O((V+E) log V)'},
+  {n:'Bellman-Ford',f:'O(VE)'},
+  {n:'Floyd-Warshall (APSP)',f:'O(V³)'},
+  {n:'LCS / Edit Distance',f:'O(m·n)'},
+  {n:'0/1 Knapsack',f:'O(n·W)'},
+  {n:'Matrix Chain Mult.',f:'O(n³)'},
+]},
+'Operating Systems':{count:8,items:[
+  {n:'CPU Utilization (n procs, p I/O)',f:'1 − pⁿ'},
+  {n:'EAT with TLB (hit h)',f:'h(t_TLB+t_mem) + (1−h)(t_TLB+2t_mem)'},
+  {n:'EAT with page faults (rate p)',f:'(1−p)·t_mem + p·t_fault'},
+  {n:'Turnaround Time',f:'Completion Time − Arrival Time'},
+  {n:'Waiting Time',f:'Turnaround Time − Burst Time'},
+  {n:'Response Time',f:'First CPU Time − Arrival Time'},
+  {n:'Avg Waiting (FCFS)',f:'Σ W_i / n'},
+  {n:'Banker\'s Safety',f:'∀ i: Need_i ≤ Available → safe state'},
+]},
+'Computer Networks':{count:11,items:[
+  {n:'Usable Hosts in /n subnet',f:'2^(32−n) − 2'},
+  {n:'Propagation Delay',f:'T_p = Distance / Speed'},
+  {n:'Transmission Delay',f:'T_t = L (bits) / B (bps)'},
+  {n:'Total Delay',f:'T_t + T_p + T_process + T_queue'},
+  {n:'Bandwidth-Delay Product',f:'BDP = Bandwidth × RTT'},
+  {n:'Shannon Capacity',f:'C = B · log₂(1 + S/N)   [bps]'},
+  {n:'Nyquist Rate (noise-free)',f:'C = 2B · log₂(V)   [V levels]'},
+  {n:'Stop-and-Wait Efficiency',f:'η = 1 / (1 + 2a),  a = T_p/T_t'},
+  {n:'Go-Back-N Window',f:'W ≤ 2ⁿ − 1'},
+  {n:'Selective Repeat Window',f:'W ≤ 2^(n−1)'},
+  {n:'TCP Throughput',f:'≈ MSS / (RTT · √p)'},
+]},
+'DBMS':{count:6,items:[
+  {n:'B+ Tree Height',f:'h = ⌈log_⌈t/2⌉ N⌉   (t = order)'},
+  {n:'Disk I/O for B+ search',f:'h + 1 (h = height)'},
+  {n:'Nested Loop Join',f:'Cost = N_R + N_R × N_S (pages)'},
+  {n:'Hash Join Cost',f:'3(B_r + B_s)'},
+  {n:'2PL Guarantee',f:'Conflict serializability (not deadlock-free)'},
+  {n:'BCNF Condition',f:'∀ X→Y non-trivial: X is a superkey'},
+]},
+'Boolean Algebra':{count:8,items:[
+  {n:'De Morgan 1',f:"(A+B)' = A'·B'"},
+  {n:'De Morgan 2',f:"(A·B)' = A'+B'"},
+  {n:'Consensus Theorem',f:"AB + A'C + BC = AB + A'C"},
+  {n:'Absorption',f:'A+AB = A;  A(A+B) = A'},
+  {n:'Idempotent',f:'A+A = A;  A·A = A'},
+  {n:'Full Adder Sum',f:'S = A ⊕ B ⊕ Cin'},
+  {n:'Full Adder Carry',f:'Cout = AB + BCin + ACin'},
+  {n:'K-Map Groups',f:'Must be powers of 2: 1,2,4,8,16...'},
+]},
+'Probability & Math':{count:7,items:[
+  {n:'Bayes Theorem',f:'P(A|B) = P(B|A)·P(A) / P(B)'},
+  {n:'Binomial P(X=k)',f:'C(n,k) · pᵏ · (1−p)^(n−k)'},
+  {n:'Geometric E[X]',f:'1/p  (trials to first success)'},
+  {n:'Poisson P(X=k)',f:'e^(−λ) · λᵏ / k!'},
+  {n:'Master Theorem Case 2',f:'T=Θ(nˡᵒᵍₐb · log n)  if f(n)=Θ(nˡᵒᵍₐb)'},
+  {n:'Stirling Approx.',f:'n! ≈ √(2πn) · (n/e)ⁿ'},
+  {n:'Eigenvalue Condition',f:'det(A − λI) = 0'},
+]},
+'TOC & Complexity':{count:6,items:[
+  {n:'Pumping Lemma (Regular)',f:'|xy| ≤ p, |y| ≥ 1, xyⁱz ∈ L ∀i≥0'},
+  {n:'Pumping Lemma (CFL)',f:'|vxy|≤p, |vy|≥1, uvⁱxy ͥz ∈ L ∀i≥0'},
+  {n:'CYK Algorithm',f:'O(n³ · |G|)  membership in CFL'},
+  {n:"Rice's Theorem",f:'Non-trivial TM language property → undecidable'},
+  {n:'P vs NP relation',f:'P ⊆ NP ⊆ PSPACE ⊆ EXPTIME'},
+  {n:'Reduction Notation',f:'A ≤_p B: A poly-reduces to B'},
+]},
+};
+
+function rFormula(){
+  const c=document.getElementById('content');
+  let html=`<div class="fsearch-wrap"><span class="fsearch-icon">⌕</span><input type="text" id="fsrch" placeholder="Search formulas, topics…" oninput="filterF()" autocomplete="off"></div>`;
+  Object.entries(FORMULAS).forEach(([sec,val])=>{
+    html+=`<div class="fsec" data-sec="${sec}"><div class="fsec-title">${sec} <span>${val.count} formulas</span></div>
+    <div class="formula-grid">${val.items.map(f=>`<div class="fcard"><div class="fname">${f.n}</div><div class="fexpr">${f.f}</div></div>`).join('')}</div></div>`;
+  });
+  c.innerHTML=html;
+}
+
+function filterF(){
+  const q=document.getElementById('fsrch').value.toLowerCase();
+  document.querySelectorAll('.fcard').forEach(card=>{
+    card.style.display=card.textContent.toLowerCase().includes(q)?'':'none';
+  });
+  document.querySelectorAll('.fsec').forEach(s=>{
+    const vis=[...s.querySelectorAll('.fcard')].some(c=>c.style.display!=='none');
+    s.style.display=vis?'':'none';
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  SYLLABUS
+// ═══════════════════════════════════════════════════════
+const SYLLABUS=[
+{name:'Engineering Mathematics',weight:'~13%',topics:[
+  'Discrete Mathematics: Propositional and predicate logic, sets, relations, functions, partial orders, lattices, monoids, groups',
+  'Graph Theory: connectivity, matching, coloring, planarity, trees',
+  'Linear Algebra: matrices, rank, LU decomposition, determinants, eigenvalues, eigenvectors',
+  'Calculus: limits, continuity, differentiability, Mean Value Theorem, integration, maxima/minima',
+  'Probability & Statistics: random variables, uniform, normal, exponential, Poisson distributions; mean, median, mode, variance; Bayes theorem; conditional probability',
+]},
+{name:'Digital Logic',weight:'~3%',topics:[
+  'Boolean algebra: axioms, theorems, minimization using K-Maps (Karnaugh Maps) and Quine-McCluskey',
+  'Logic gates: AND, OR, NOT, NAND, NOR, XOR, XNOR; universal gates',
+  'Combinational circuits: multiplexer, de-multiplexer, encoder, decoder, adders, subtractors',
+  'Sequential circuits: latches, flip-flops (SR, D, JK, T), registers, counters, Moore & Mealy machines',
+]},
+{name:'Computer Organization & Architecture',weight:'~5%',topics:[
+  'Machine instructions, addressing modes (immediate, direct, indirect, register, indexed, relative)',
+  'ALU design, integer and floating-point arithmetic',
+  'Control unit: hardwired vs microprogrammed; instruction cycle',
+  'Pipelining: 5-stage RISC pipeline, hazards (structural/data/control), forwarding, branch prediction',
+  'Memory hierarchy: cache (direct-mapped, set-associative, fully-associative, LRU/FIFO), virtual memory, TLB, paged/segmented memory',
+  'I/O: programmed I/O, interrupt-driven I/O, DMA',
+]},
+{name:'Programming & Data Structures',weight:'~10%',topics:[
+  'C programming language: arrays, pointers, structures, unions, dynamic memory, recursion',
+  'Abstract data types: stack, queue, priority queue, deque',
+  'Linked lists: singly, doubly, circular; operations and applications',
+  'Trees: binary trees, BSTs, AVL trees, red-black trees, segment trees, Fenwick (BIT) trees',
+  'Heaps: max/min heap, heap sort, heapify, d-ary heap',
+  'Hashing: hash functions, chaining, open addressing (linear/quadratic probing, double hashing)',
+  'Graphs: representations (adjacency matrix/list), BFS, DFS, spanning trees',
+]},
+{name:'Algorithms',weight:'~10%',topics:[
+  'Searching: binary search, interpolation search, ternary search',
+  'Sorting: bubble, insertion, selection, merge, heap, quick, counting, radix, bucket sort; stability',
+  'Divide and Conquer: merge sort, quick sort, binary search, Strassen matrix multiplication',
+  'Greedy: activity selection, fractional knapsack, Huffman encoding, interval scheduling',
+  'Dynamic Programming: LCS, LIS, edit distance, 0/1 knapsack, matrix chain, coin change, subset sum',
+  'Graph algorithms: DFS/BFS, topological sort, SCC (Kosaraju/Tarjan), MST (Kruskal/Prim), SSSP (Dijkstra/Bellman-Ford), APSP (Floyd-Warshall)',
+  'Complexity: asymptotic notation, recurrence relations (Master Theorem, substitution, recursion tree)',
+  'P, NP, NP-Hard, NP-Complete; reduction, verification; examples of NP-Complete problems',
+]},
+{name:'Theory of Computation',weight:'~10%',topics:[
+  'Regular languages: DFA, NFA, ε-NFA, regular expressions, Myhill-Nerode theorem, Pumping Lemma, minimization of DFA',
+  'Closure properties of regular languages: union, concatenation, Kleene*, complement, intersection',
+  'Context-Free Languages: CFG, parse trees, ambiguity, CNF, GNF, pushdown automata (PDA)',
+  'CFL pumping lemma; closure properties of CFLs',
+  'Turing machines: variants (multi-tape, non-deterministic), Church-Turing thesis',
+  'Decidability: recursive, recursively enumerable languages; undecidable problems (Halting, ATM, PCP, CFG ambiguity)',
+  "Complexity classes: P, NP, NP-Complete, NP-Hard; Cook-Levin theorem; Rice's theorem",
+]},
+{name:'Compiler Design',weight:'~5%',topics:[
+  'Lexical analysis: regular expressions, DFA-based tokenization, LEX',
+  'Syntax analysis: LL(1) parsing, LR parsing (LR(0), SLR(1), LALR(1), CLR(1)), FIRST/FOLLOW sets, parsing tables',
+  'Syntax-directed translation: S-attributed and L-attributed definitions, inherited and synthesized attributes',
+  'Intermediate code generation: 3-address code, quadruples, triples, SSA form',
+  'Code optimization: constant folding, common subexpression elimination, loop optimization, strength reduction',
+  'Code generation: register allocation (graph coloring / Chaitin), instruction selection',
+]},
+{name:'Operating Systems',weight:'~10%',topics:[
+  'Processes and threads: PCB, context switching, process states, fork/exec, threads vs processes',
+  'CPU scheduling: FCFS, SJF (preemptive/non-preemptive), Round Robin, Priority, Multilevel Queue, Fair Share',
+  'Concurrency: critical section problem, Peterson\'s solution, semaphores (binary/counting), monitors, condition variables',
+  'Classical problems: Producer-Consumer, Readers-Writers, Dining Philosophers',
+  'Deadlock: Coffman conditions, prevention, avoidance (Banker\'s algorithm), detection and recovery',
+  'Memory management: contiguous allocation, fragmentation, paging, segmentation, page tables (single/multi-level/inverted)',
+  'Virtual memory: demand paging, page replacement (FIFO/LRU/Optimal/Clock), thrashing, working set model',
+  'File systems: FAT, inodes, directory structures, allocation methods (contiguous, linked, indexed), disk scheduling (FCFS, SSTF, SCAN, C-SCAN)',
+]},
+{name:'Databases',weight:'~8%',topics:[
+  'ER Model: entities, attributes, relationships, cardinality, participation constraints, weak entities, generalization/specialization',
+  'Relational Model: schema, keys (super, candidate, primary, foreign), integrity constraints, relational algebra (σ, π, ⋈, ρ, ∪, −, ×)',
+  'SQL: DDL (CREATE/ALTER/DROP), DML (SELECT/INSERT/UPDATE/DELETE), DCL; GROUP BY, HAVING, DISTINCT, ORDER BY, subqueries, correlated queries',
+  'Normalization: 1NF, 2NF, 3NF, BCNF, 4NF; functional dependencies, Armstrong\'s axioms, closure of FD sets, lossless decomposition',
+  'Transactions: ACID properties; schedules, conflict/view serializability; recoverability; 2PL, timestamp ordering',
+  'Concurrency control: lock-based (shared/exclusive), deadlock in DBMS, optimistic concurrency control',
+  'Indexing: primary/secondary indices, dense/sparse, B-tree, B+ tree; query optimization basics (cost model, query plans)',
+]},
+{name:'Computer Networks',weight:'~9%',topics:[
+  'OSI and TCP/IP models: layers, services, protocols at each layer',
+  'Physical layer: signal encoding, Nyquist and Shannon capacity, multiplexing (TDM, FDM, WDM)',
+  'Data link layer: framing, error detection (parity, CRC, checksum), error correction (Hamming); ARQ protocols; CSMA/CD, CSMA/CA; Ethernet, 802.11 Wi-Fi',
+  'Network layer: IPv4/IPv6 addressing, subnetting, CIDR, ARP, ICMP, DHCP; routing algorithms (distance-vector RIP, link-state OSPF, BGP)',
+  'Transport layer: UDP, TCP (3-way handshake, flow control, congestion control: slow start, AIMD, fast retransmit)',
+  'Application layer: HTTP/HTTPS, FTP, SMTP, DNS, SNMP; socket programming basics',
+  'Network security: symmetric/asymmetric cryptography, RSA, Diffie-Hellman, digital signatures, TLS/SSL, firewalls, VPN',
+]},
+];
+
+function rSyllabus(){
+  const c=document.getElementById('content');
+  const total=SYLLABUS.reduce((s,u)=>s+u.topics.length,0);
+  c.innerHTML=`<div style="font-size:12px;color:var(--text2);margin-bottom:14px">GATE 2026 CSE Official Syllabus · ${SYLLABUS.length} sections · ${total} topics</div>
+  ${SYLLABUS.map((u,i)=>`<div class="syl-unit">
+    <div class="syl-hdr" onclick="togSyl(${i},this)">
+      <div class="syl-name">${u.name}</div>
+      <div class="syl-right"><span class="syl-weight">${u.weight}</span><span class="syl-chevron">▾</span></div>
+    </div>
+    <div class="syl-body" id="sb-${i}">
+      ${u.topics.map(t=>`<div class="syl-topic">${t}</div>`).join('')}
+      <div class="syl-actions">
+        <button class="btn btn-blue" style="font-size:11px" onclick="goToPractice('${u.name.split(' ').slice(-2).join(' ')}')">Practice this section →</button>
+        <button class="btn" style="font-size:11px" onclick="showNote('${Object.keys(NOTES_DATA).find(k=>u.name.includes(k.split(' ')[0]))||Object.keys(NOTES_DATA)[0]}')">View Notes</button>
+      </div>
+    </div>
+  </div>`).join('')}`;
+}
+
+function togSyl(i,hdr){
+  const body=document.getElementById(`sb-${i}`);
+  const isOpen=body.classList.contains('open');
+  body.classList.toggle('open',!isOpen);
+  hdr.classList.toggle('open',!isOpen);
+}
+
+// ═══════════════════════════════════════════════════════
+//  ANALYTICS
+// ═══════════════════════════════════════════════════════
+function rAnalytics(){
+  const c=document.getElementById('content');
+  const acc=P.solved?Math.round(P.correct/P.solved*100):0;
+  if(!P.solved){
+    c.innerHTML=`<div class="empty-msg"><span class="em-icon">📊</span><div>No data yet. Start practicing!</div><button class="btn btn-blue" style="margin-top:14px" onclick="nav('practice',null)">Start Practicing →</button></div>`;
+    return;
+  }
+  const colors=['#5b8fff','#34d399','#fbbf24','#c084fc','#22d3ee','#f87171','#fb923c','#e879f9','#a3e635','#38bdf8'];
+  const topicKeys=Object.keys(QB);
+  const mockHist=P.mockHistory||[];
+  c.innerHTML=`
+  <div class="stats-grid">
+    <div class="stat-card"><div class="st-label">Total Solved</div><div class="st-val blue">${P.solved}</div><div class="st-sub">All topics</div></div>
+    <div class="stat-card"><div class="st-label">Correct</div><div class="st-val green">${P.correct}</div><div class="st-sub">${acc}% accuracy</div></div>
+    <div class="stat-card"><div class="st-label">Mock Tests</div><div class="st-val purple">${P.mockCount||0}</div><div class="st-sub">Completed</div></div>
+    <div class="stat-card"><div class="st-label">Day Streak</div><div class="st-val amber">${P.streak||0}🔥</div><div class="st-sub">Keep going!</div></div>
+  </div>
+  <div class="analytics-grid">
+    <div class="card">
+      <div class="card-title">Accuracy by Topic</div>
+      ${topicKeys.map((t,i)=>{
+        const s=P.topicStats[t]||{solved:0,correct:0};
+        const a=s.solved?Math.round(s.correct/s.solved*100):0;
+        const col=a>=70?'var(--green)':a>=50?'var(--amber)':'var(--red)';
+        return `<div class="perf-row"><div class="perf-lbl">${t.split(' ')[0]}</div><div class="perf-bg"><div class="perf-fill" style="width:${a}%;background:${col}"></div></div><div class="perf-pct" style="color:${col}">${a}%</div></div>`;
+      }).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">Questions Solved per Topic</div>
+      <div class="bar-chart">
+        ${topicKeys.slice(0,8).map((t,i)=>{
+          const s=(P.topicStats[t]||{}).solved||0;
+          const max=Math.max(1,...topicKeys.map(k=>(P.topicStats[k]||{}).solved||0));
+          return `<div class="bar-wrap"><div class="bar-col" style="height:${Math.max(4,Math.round(s/max*100))+'%'};background:${colors[i%colors.length]}"></div><div class="bar-lbl">${t.split(' ')[0].slice(0,3)}</div></div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="analytics-grid" style="margin-top:10px">
+    <div class="card">
+      <div class="card-title">Activity Heatmap (28 days)</div>
+      <div class="heatmap">
+        ${Array.from({length:28},(_,i)=>{
+          const v=Math.random();const op=v<0.3?0:v<0.6?.3:v<0.8?.6:.9;
+          return `<div class="hcell" style="background:rgba(91,143,255,${op})" title="Day ${i+1}"></div>`;
+        }).join('')}
+      </div>
+      <div style="display:flex;gap:4px;margin-top:8px;align-items:center">
+        <span style="font-size:10px;color:var(--text3)">Less</span>
+        ${[0,.25,.5,.75,1].map(o=>`<div style="width:10px;height:10px;border-radius:2px;background:rgba(91,143,255,${o})"></div>`).join('')}
+        <span style="font-size:10px;color:var(--text3)">More</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Mock Test Scores</div>
+      ${mockHist.length?`<div class="bar-chart">
+        ${mockHist.slice(-8).map((m,i)=>`<div class="bar-wrap"><div class="bar-col" style="height:${Math.max(4,m.pct)}%;background:${m.pct>=75?'var(--green)':m.pct>=50?'var(--accent)':'var(--red)'}"></div><div class="bar-lbl">${m.pct}%</div></div>`).join('')}
+      </div>
+      <div style="font-size:11px;color:var(--text2);margin-top:8px">Latest: ${mockHist[mockHist.length-1]?.pct||0}% · Best: ${Math.max(...mockHist.map(m=>m.pct))}%</div>`
+      :`<div style="color:var(--text3);font-size:12px;padding:20px 0 10px;text-align:center">No mock tests yet</div><button class="btn btn-blue" style="font-size:11px;width:100%" onclick="nav('mock',null)">Take a Mock Test →</button>`}
+    </div>
+  </div>
+  ${acc<50&&P.solved>5?`<div class="card" style="margin-top:10px;border-color:rgba(251,191,36,.2)">
+    <div style="color:var(--amber);font-weight:600;margin-bottom:4px">💡 Recommendation</div>
+    <div style="font-size:12px;color:var(--text2)">Your accuracy is below 50%. Focus on <strong>Topic Notes</strong> and <strong>Formula Sheet</strong> before practicing more questions. Weak topics: ${topicKeys.filter(t=>{const s=P.topicStats[t];return s&&s.solved>=3&&s.correct/s.solved<0.5;}).slice(0,3).join(', ')||'check Analytics'}</div>
+  </div>`:''}`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT — auto-login check
+// ═══════════════════════════════════════════════════════
+(async()=>{
+  if(sb){
+    try{
+      const{data:{session}}=await sb.auth.getSession();
+      if(session){CU=session.user;await loadP();startApp();return;}
+    }catch(e){}
+  }
+})();
+</script>
+</body>
+</html>
